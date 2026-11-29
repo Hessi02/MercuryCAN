@@ -18,7 +18,7 @@
 #include <MercuryCAN/controller/receiver.hpp>
 #include <MercuryCAN/controller/transmitter.hpp>
 
-void Can::Driver::MockDriver::transmit(
+void MercuryCAN::Driver::MockDriver::transmit(
     const uint16_t& identifier,
     const uint8_t* data,
     const std::size_t& payloadLength
@@ -33,7 +33,7 @@ void Can::Driver::MockDriver::transmit(
     txTrace.push_back(event);
 }
 
-void Can::Driver::MockDriver::forwardReceiveFrame(
+void MercuryCAN::Driver::MockDriver::forwardReceiveFrame(
     const uint16_t& identifier,
     const uint8_t* data,
     const std::size_t& payloadLength
@@ -48,24 +48,24 @@ void Can::Driver::MockDriver::forwardReceiveFrame(
     rxTrace.push_back(event);
 }
 
-void Can::Driver::MockDriver::addRxFrame(
+void MercuryCAN::Driver::MockDriver::addRxFrame(
     const uint16_t& identifier, const uint8_t& length
 ) {
 
 }
 
 __attribute__((noreturn))
-void Can::Driver::MockDriver::enterIdleSleep(void) const {
+void MercuryCAN::Driver::MockDriver::enterIdleSleep(void) const {
     while (true); 
 }
 
-void Can::Driver::MockDriver::removeRxFrame(
+void MercuryCAN::Driver::MockDriver::removeRxFrame(
     const uint16_t& identifier
 ) {
 
 }
 
-void Can::Driver::MockDriver::activateTxTimer(void) {
+void MercuryCAN::Driver::MockDriver::activateTxTimer(void) {
     std::lock_guard<std::mutex> lock(_txTimerMutex);
 
     if (_txTimerThread.joinable())
@@ -85,7 +85,7 @@ void Can::Driver::MockDriver::activateTxTimer(void) {
                 if (!_txTimerRunning.load())
                     break;
 
-                Can::Controller::Transmitter::processTransmitCycle();
+                MercuryCAN::Controller::Transmitter::processTransmitCycle();
 
                 const auto now = Clock::now();
                 if (nextCycle < now)
@@ -98,7 +98,7 @@ void Can::Driver::MockDriver::activateTxTimer(void) {
     }
 }
 
-void Can::Driver::MockDriver::stopTxTimer(void) {
+void MercuryCAN::Driver::MockDriver::stopTxTimer(void) {
     std::lock_guard<std::mutex> lock(_txTimerMutex);
     _txTimerRunning.store(false);
 
@@ -106,25 +106,25 @@ void Can::Driver::MockDriver::stopTxTimer(void) {
         _txTimerThread.join();
 }
 
-Can::Driver::MockDriver::~MockDriver() {
+MercuryCAN::Driver::MockDriver::~MockDriver() {
     stopTxTimer();
 }
 
-void Can::Driver::MockDriver::setReceiverInstance(
-    Can::Controller::Receiver* recv
+void MercuryCAN::Driver::MockDriver::setReceiverInstance(
+    MercuryCAN::Controller::Receiver* recv
 ) {
     _receiver = recv;
 }
 
-uint32_t Can::Driver::MockDriver::getTickCountMs(void) const {
+uint32_t MercuryCAN::Driver::MockDriver::getTickCountMs(void) const {
     return _tickCountMs.load();
 }
 
-void Can::Driver::MockDriver::incrementTickCountMs(void) {
+void MercuryCAN::Driver::MockDriver::incrementTickCountMs(void) {
     _tickCountMs.fetch_add(1);
 }
 
-void Can::Driver::MockDriver::injectRxFrame(
+void MercuryCAN::Driver::MockDriver::injectRxFrame(
     const uint16_t& identifier,
     const uint8_t* data,
     const std::size_t& payloadLength

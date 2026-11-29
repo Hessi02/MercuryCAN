@@ -20,7 +20,7 @@
 
 #include <vector>
 
-namespace Can::Controller 
+namespace MercuryCAN::Controller 
 {
 
 /**

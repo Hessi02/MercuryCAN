@@ -16,10 +16,10 @@
 
 #include <iostream>
 
-bool verifyEmptyFrame(const Can::Driver::MockDriver& driver) {
+bool verifyEmptyFrame(const MercuryCAN::Driver::MockDriver& driver) {
     constexpr uint16_t emptyIdentifier = 0x400;
 
-    const Can::Driver::MockDriver::FrameEvent& emptyEvent = driver.txTrace[0];
+    const MercuryCAN::Driver::MockDriver::FrameEvent& emptyEvent = driver.txTrace[0];
 
     if (emptyIdentifier != emptyEvent.identifier ||
         0 != emptyEvent.payload.size()
@@ -31,11 +31,11 @@ bool verifyEmptyFrame(const Can::Driver::MockDriver& driver) {
     return true;
 }
 
-bool verifyMaximumFrame(const Can::Driver::MockDriver& driver) {
+bool verifyMaximumFrame(const MercuryCAN::Driver::MockDriver& driver) {
     constexpr uint16_t maximumIdentifier = 0x401;
     constexpr uint64_t expectedPayload = 0x0123456789abcdef;
 
-    const Can::Driver::MockDriver::FrameEvent& maximumEvent = driver.txTrace[1];
+    const MercuryCAN::Driver::MockDriver::FrameEvent& maximumEvent = driver.txTrace[1];
     
     if (maximumIdentifier != maximumEvent.identifier ||
         8 != maximumEvent.payload.size()
@@ -58,7 +58,7 @@ bool verifyMaximumFrame(const Can::Driver::MockDriver& driver) {
     return true;
 }
 
-bool verifyFrameCount(const Can::Driver::MockDriver& driver) {
+bool verifyFrameCount(const MercuryCAN::Driver::MockDriver& driver) {
     if (2 == driver.txTrace.size())
         return true;
 
@@ -67,11 +67,11 @@ bool verifyFrameCount(const Can::Driver::MockDriver& driver) {
 }
 
 int main() {
-    Can::Driver::MockDriver* driver = static_cast<Can::Driver::MockDriver*>(
-        Can::Driver::DriverInterface::getInstance()
+    MercuryCAN::Driver::MockDriver* driver = static_cast<MercuryCAN::Driver::MockDriver*>(
+        MercuryCAN::Driver::DriverInterface::getInstance()
     );
 
-    Can::Controller::Transmitter tx;
+    MercuryCAN::Controller::Transmitter tx;
     driver->stopTxTimer();
 
     constexpr uint16_t emptyIdentifier   = 0x400;
@@ -80,8 +80,8 @@ int main() {
 
     volatile uint64_t payload = maximumPayload;
 
-    Can::Model::Runtime::Frame emptyFrame(emptyIdentifier);
-    Can::Model::Runtime::Frame maximumFrame(maximumIdentifier, &payload);
+    MercuryCAN::Model::Runtime::Frame emptyFrame(emptyIdentifier);
+    MercuryCAN::Model::Runtime::Frame maximumFrame(maximumIdentifier, &payload);
     
     tx.sendFrame(emptyFrame);
     tx.sendFrame(maximumFrame);

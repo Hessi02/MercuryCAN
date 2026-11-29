@@ -33,7 +33,7 @@ bool verifySignals(
     return true;
 }
 
-bool verifyRecordedPayload(const Can::Driver::MockDriver& driver) {
+bool verifyRecordedPayload(const MercuryCAN::Driver::MockDriver& driver) {
     if (1 != driver.rxTrace.size()                 ||
         1 != driver.rxTrace.front().payload.size()
     ) {
@@ -45,8 +45,8 @@ bool verifyRecordedPayload(const Can::Driver::MockDriver& driver) {
 }
 
 int main(int argc, char** argv) {
-    Can::Driver::MockDriver* driver = static_cast<Can::Driver::MockDriver*>(
-        Can::Driver::DriverInterface::getInstance()
+    MercuryCAN::Driver::MockDriver* driver = static_cast<MercuryCAN::Driver::MockDriver*>(
+        MercuryCAN::Driver::DriverInterface::getInstance()
     );
 
     constexpr uint16_t identifier = 0x321;
@@ -55,14 +55,14 @@ int main(int argc, char** argv) {
     volatile uint8_t firstSignal = 0;
     volatile uint16_t secondSignal = 0x1234;
 
-    Can::Model::Runtime::CyclicFrame rxFrame(
+    MercuryCAN::Model::Runtime::CyclicFrame rxFrame(
         identifier, 
         10, 
         &firstSignal, 
         &secondSignal
     );
 
-    Can::Controller::Receiver rx;
+    MercuryCAN::Controller::Receiver rx;
     rx.addCyclicFrame(rxFrame);
 
     driver->injectRxFrame(

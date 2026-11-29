@@ -17,22 +17,22 @@
 #include <iostream>
 
 int main(int argc, char** argv) {
-    Can::Driver::MockDriver* driver = static_cast<Can::Driver::MockDriver*>(
-        Can::Driver::DriverInterface::getInstance()
+    MercuryCAN::Driver::MockDriver* driver = static_cast<MercuryCAN::Driver::MockDriver*>(
+        MercuryCAN::Driver::DriverInterface::getInstance()
     );
 
     constexpr uint16_t identifier = 0x345;
     volatile uint16_t firstSignal = 0;
     volatile uint32_t secondSignal = 0;
 
-    Can::Model::Runtime::CyclicFrame rxFrame(
+    MercuryCAN::Model::Runtime::CyclicFrame rxFrame(
         identifier,
         10,
         &firstSignal,
         &secondSignal
     );
 
-    Can::Controller::Receiver rx;
+    MercuryCAN::Controller::Receiver rx;
     rx.addCyclicFrame(rxFrame);
 
     constexpr uint8_t payload[] = {0x12, 0x34, 0x89, 0xab, 0xcd, 0xef};

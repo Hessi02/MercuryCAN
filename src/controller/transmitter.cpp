@@ -20,12 +20,12 @@
 
 #include <algorithm>
 
-Can::Controller::Transmitter::Transmitter(void) {
+MercuryCAN::Controller::Transmitter::Transmitter(void) {
     Driver::DriverInterface* driver = Driver::DriverInterface::getInstance();
     driver->activateTxTimer();
 }
 
-void Can::Controller::Transmitter::sendFrame(Model::Runtime::Frame& frame) const {
+void MercuryCAN::Controller::Transmitter::sendFrame(Model::Runtime::Frame& frame) const {
     Driver::DriverInterface* driver = Driver::DriverInterface::getInstance();
 
     driver->transmit(
@@ -37,7 +37,7 @@ void Can::Controller::Transmitter::sendFrame(Model::Runtime::Frame& frame) const
     emit frame.sent(driver->getTickCountMs());
 }
 
-void Can::Controller::Transmitter::addCyclicFrame(
+void MercuryCAN::Controller::Transmitter::addCyclicFrame(
     Model::Runtime::CyclicFrame& frame
 ) {
     _cyclicMessages.push_back(&frame);
@@ -54,11 +54,11 @@ void Can::Controller::Transmitter::addCyclicFrame(
     _dueMessages.resize(_cyclicMessages.size(), false);
 }
 
-std::size_t Can::Controller::Transmitter::getFrameCount(void) const {
+std::size_t MercuryCAN::Controller::Transmitter::getFrameCount(void) const {
     return _cyclicMessages.size();
 }
 
-void Can::Controller::Transmitter::processTransmitCycle(void) {
+void MercuryCAN::Controller::Transmitter::processTransmitCycle(void) {
     Driver::DriverInterface* driver = Driver::DriverInterface::getInstance();
     driver->incrementTickCountMs();
 
@@ -75,7 +75,7 @@ void Can::Controller::Transmitter::processTransmitCycle(void) {
         emitSentFrame(index, tickCountMs, _dueMessages);
 }
 
-void Can::Controller::Transmitter::processFrame(
+void MercuryCAN::Controller::Transmitter::processFrame(
     const std::size_t& index,
     const uint32_t& tickCountMs,
     std::vector<bool>& dueMessages
@@ -92,7 +92,7 @@ void Can::Controller::Transmitter::processFrame(
     emit frame.preSend(tickCountMs);
 }
 
-void Can::Controller::Transmitter::transmitFrame(
+void MercuryCAN::Controller::Transmitter::transmitFrame(
     const std::size_t& index,
     const std::vector<bool>& dueMessages
 ) {
@@ -108,7 +108,7 @@ void Can::Controller::Transmitter::transmitFrame(
     );
 }
 
-void Can::Controller::Transmitter::emitSentFrame(
+void MercuryCAN::Controller::Transmitter::emitSentFrame(
     const std::size_t& index,
     const uint32_t& tickCountMs,
     const std::vector<bool>& dueMessages

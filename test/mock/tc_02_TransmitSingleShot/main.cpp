@@ -24,7 +24,7 @@ namespace {
 
 volatile uint16_t runtimeSignalData = 0;
 
-constexpr Can::Model::Runtime::Signal<volatile uint16_t> signalConfiguration(
+constexpr MercuryCAN::Model::Runtime::Signal<volatile uint16_t> signalConfiguration(
     &runtimeSignalData
 );
 
@@ -38,11 +38,11 @@ int main(int argc, char** argv) {
         return 8;
     }
 
-    Can::Driver::MockDriver* driver = static_cast<Can::Driver::MockDriver*>(
-        Can::Driver::DriverInterface::getInstance()
+    MercuryCAN::Driver::MockDriver* driver = static_cast<MercuryCAN::Driver::MockDriver*>(
+        MercuryCAN::Driver::DriverInterface::getInstance()
     );
    
-    Can::Controller::Transmitter tx;
+    MercuryCAN::Controller::Transmitter tx;
 
     constexpr uint16_t identifier = 0x100;
     volatile uint64_t testData = 0x0123456789abcdef;
@@ -52,14 +52,14 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    for (Can::Driver::MockDriver::FrameEvent& event : driver->txTrace) {
+    for (MercuryCAN::Driver::MockDriver::FrameEvent& event : driver->txTrace) {
         if (identifier == event.identifier) {
             std::cerr << "Identifier is already in TX trace!" << std::endl;
             return 2;
         }
     }
     
-    Can::Model::Runtime::Frame txFrame(
+    MercuryCAN::Model::Runtime::Frame txFrame(
         identifier,
         &testData
     );
@@ -74,7 +74,7 @@ int main(int argc, char** argv) {
         return 4;
     }
 
-    for (Can::Driver::MockDriver::FrameEvent& event : driver->txTrace) {
+    for (MercuryCAN::Driver::MockDriver::FrameEvent& event : driver->txTrace) {
         if (identifier != event.identifier) {
             std::cerr << "Wrong frame identifier was sent!" << std::endl;
             return 5;

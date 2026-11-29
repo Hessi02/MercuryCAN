@@ -25,7 +25,7 @@
 #include <thread>
 #include <vector>
 
-namespace Can::Driver
+namespace MercuryCAN::Driver
 {
     
 /**

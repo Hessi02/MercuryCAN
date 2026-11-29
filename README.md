@@ -19,13 +19,13 @@ void sendXAxisData(volatile short xAcc, volatile short yAcc) {
 	//   SG_ xAcc :  0|16@1- (1,0) [0|32000] "mg" Vector__XXX
 	//   SG_ yAcc : 16|16@1- (1,0) [0|32000] "mg" Vector__XXX
 
-    Can::Model::Runtime::Frame accelerations(
+    MercuryCAN::Model::Runtime::Frame accelerations(
         0x10,
         &xAcc,
         &yAcc
     );
 
-    static Can::Controller::Transmitter tx; 
+    static MercuryCAN::Controller::Transmitter tx; 
     tx.sendFrame(accelerations);
 }
 ```
@@ -41,14 +41,14 @@ int main(void) {
 	//   SG_ voltage :  0|32@1- (1,0) [0|80] "V" Vector__XXX
 	//   SG_ current : 32|32@1- (1,0) [0|10] "A" Vector__XXX
     
-    Can::Model::Runtime::CyclicFrame powerMeasures{
+    MercuryCAN::Model::Runtime::CyclicFrame powerMeasures{
         0x12,
         10,
         &voltage,
         &current
     };
 
-    Can::Controller::Transmitter tx;
+    MercuryCAN::Controller::Transmitter tx;
     tx.addCyclicFrame(powerMeasures);
 
     while (true) {
@@ -71,7 +71,7 @@ int main(void) {
     //   SG_ temperature : 7|16@0- (0.01,0) [-20|80] "°C" Vector__XXX
     //   SG_ rollingCtr  : 16|8@1+ (1,0) [0|0] "" Vector__XXX
     
-    Can::Model::Runtime::CyclicFrame measurement(
+    MercuryCAN::Model::Runtime::CyclicFrame measurement(
         0x100,         
         100,          
         &temperature,
@@ -80,7 +80,7 @@ int main(void) {
 
     SignalSlot::MetaObject::connect(
         &measurement,
-        &Can::Model::Runtime::Frame::preSend,
+        &MercuryCAN::Model::Runtime::Frame::preSend,
         +[](unsigned long) {
             static Sensor sensor;
             temperature = sensor.readTemperature();
@@ -89,16 +89,16 @@ int main(void) {
 
     SignalSlot::MetaObject::connect(
         &measurement,
-        &Can::Model::Runtime::Frame::sent,
+        &MercuryCAN::Model::Runtime::Frame::sent,
         +[](unsigned long) {
             rollingCtr += 1;
         }
     );
 
-    Can::Controller::Transmitter tx; 
+    MercuryCAN::Controller::Transmitter tx; 
     tx.addCyclicFrame(measurement);
         
-    auto& driver = Can::Driver::DriverInterface::getInstance();
+    auto& driver = MercuryCAN::Driver::DriverInterface::getInstance();
     driver.enterIdleSleep();
 }
 ```
@@ -118,7 +118,7 @@ int main(void) {
     // BO_ 1 peerFrame : 2 Vector__XXX
     //   SG_ peerValue : 16|0@1+ (1,0) [0|0] "" Vector__XXX
     
-    Can::Model::Runtime::CyclicFrame peerFrame(
+    MercuryCAN::Model::Runtime::CyclicFrame peerFrame(
         0x01,
         1,
         &value
@@ -127,19 +127,19 @@ int main(void) {
     // BO_ 2 repeatedFrame : 2 Vector__XXX
     //   SG_ repeatedValue : 16|0@1+ (1,0) [0|0] "" Vector__XXX
     
-    Can::Model::Runtime::CyclicFrame repeatedFrame(
+    MercuryCAN::Model::Runtime::CyclicFrame repeatedFrame(
         0x02,
         1,
         &value
     );
     
-    Can::Controller::Receiver rx;
+    MercuryCAN::Controller::Receiver rx;
     rx.addCyclicFrame(peerFrame);
 
-    Can::Controller::Transmitter tx;
+    MercuryCAN::Controller::Transmitter tx;
     tx.addCyclicFrame(repeatedFrame);
 
-    auto& driver = Can::Driver::DriverInterface::getInstance();
+    auto& driver = MercuryCAN::Driver::DriverInterface::getInstance();
     driver.enterIdleSleep();
 }
 ```
@@ -153,7 +153,7 @@ bool awaitTorqueMeasurement(volatile long& torque) {
     // BO_ 9 trqMeas : 4 Vector__XXX
 	//   SG_ torque : 0|32@1- (0.001,0) [0|75] "Nm" Vector__XXX
     
-    Can::Model::Runtime::Frame trqMeas(
+    MercuryCAN::Model::Runtime::Frame trqMeas(
         0x09,
         &torque
     );
@@ -183,7 +183,7 @@ int main(void) {
     // BO_ 10 measurement : 4 Vector__XXX
     //   SG_ temperature : 0|32@1- (1,0) [-10|50] "°C" Vector__XXX
     
-    Can::Model::Runtime::CyclicFrame measRxFrame(
+    MercuryCAN::Model::Runtime::CyclicFrame measRxFrame(
         0x0a,
         100,
         &conv.temperatureC
@@ -191,7 +191,7 @@ int main(void) {
  
     SignalSlot::MetaObject::connect(
         &measRxFrame,
-        &Can::Model::Runtime::Frame::received,
+        &MercuryCAN::Model::Runtime::Frame::received,
         &conv,
         &TemperatureConverter::onTemperatureReceived
     );
@@ -226,7 +226,7 @@ void updateRelayOutputs(uint32_t) {
 }
 
 int main(void) {
-    constexpr Can::Model::Configuration::Database dbc(DBC);
+    constexpr MercuryCAN::Model::Configuration::Database dbc(DBC);
 
     // BO_ 54 RelayControl: 1 Vector__XXX
     //   SG_ Relay_0 : 0|1@1- (1,0) [0|1] "" Vector__XXX
@@ -238,7 +238,7 @@ int main(void) {
     //   SG_ Relay_6 : 6|1@1- (1,0) [0|1] "" Vector__XXX
     //   SG_ Relay_7 : 7|1@1- (1,0) [0|1] "" Vector__XXX
 
-    Can::Model::Runtime::CyclicFrame relayControl =
+    MercuryCAN::Model::Runtime::CyclicFrame relayControl =
         dbc.buildCyclicMessage(
             "RelayControl", 
             &relayControlValue
@@ -246,11 +246,11 @@ int main(void) {
 
     SignalSlot::MetaObject::connect(
         &relayControl,
-        &Can::Model::Runtime::Frame::received,
+        &MercuryCAN::Model::Runtime::Frame::received,
         &updateRelayOutputs
     );
 
-    Can::Controller::Receiver rx;
+    MercuryCAN::Controller::Receiver rx;
     rx.addCyclicFrame(relayControl);
 }
 ```

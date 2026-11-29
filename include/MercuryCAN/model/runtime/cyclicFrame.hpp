@@ -16,7 +16,7 @@
 
 #include <MercuryCAN/model/runtime/frame.hpp>
 
-namespace Can::Model::Runtime 
+namespace MercuryCAN::Model::Runtime 
 {
 
 /**

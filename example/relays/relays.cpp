@@ -32,9 +32,9 @@ int main(void) {
    
     _delay_ms(100);
 
-    constexpr Can::Model::Configuration::Database dbc(DBC);
+    constexpr MercuryCAN::Model::Configuration::Database dbc(DBC);
 
-    Can::Model::Runtime::CyclicFrame relayControl =
+    MercuryCAN::Model::Runtime::CyclicFrame relayControl =
         dbc.buildCyclicMessage(
             "RelayControl", 
             &relayControlValue
@@ -42,13 +42,13 @@ int main(void) {
 
     SignalSlot::MetaObject::connect(
         &relayControl,
-        &Can::Model::Runtime::Frame::received,
+        &MercuryCAN::Model::Runtime::Frame::received,
         &updateRelayOutputs
     );
 
-    Can::Controller::Receiver rx;
+    MercuryCAN::Controller::Receiver rx;
     rx.addCyclicFrame(relayControl);
 
-    auto* driver = Can::Driver::DriverInterface::getInstance();
+    auto* driver = MercuryCAN::Driver::DriverInterface::getInstance();
     driver->enterIdleSleep();
 }

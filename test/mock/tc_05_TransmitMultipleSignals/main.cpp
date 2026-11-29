@@ -23,24 +23,24 @@ namespace {
 
 static_assert([] {
     int signal = 0;
-    Can::Model::Runtime::Frame frame{0x123, &signal};
+    MercuryCAN::Model::Runtime::Frame frame{0x123, &signal};
     return frame.getIdentifier() == 0x123 &&
            frame.getPayloadSize() == sizeof(signal);
 }());
 static_assert([] {
-    Can::Model::Runtime::Frame frame{0x124};
+    MercuryCAN::Model::Runtime::Frame frame{0x124};
     return frame.getIdentifier() == 0x124 &&
            frame.getPayloadSize() == 0;
 }());
 static_assert([] {
     int signal = 0;
-    Can::Model::Runtime::CyclicFrame frame{0x125, 10, &signal};
+    MercuryCAN::Model::Runtime::CyclicFrame frame{0x125, 10, &signal};
     return frame.getIdentifier() == 0x125 &&
            frame.getCycleTime() == 10 &&
            frame.getPayloadSize() == sizeof(signal);
 }());
 static_assert([] {
-    Can::Model::Runtime::CyclicFrame frame{0x126, 20};
+    MercuryCAN::Model::Runtime::CyclicFrame frame{0x126, 20};
     return frame.getIdentifier() == 0x126 &&
            frame.getCycleTime() == 20 &&
            frame.getPayloadSize() == 0;
@@ -49,17 +49,17 @@ static_assert([] {
 }
 
 int main(int argc, char** argv) {
-    Can::Driver::MockDriver* driver = static_cast<Can::Driver::MockDriver*>(
-        Can::Driver::DriverInterface::getInstance()
+    MercuryCAN::Driver::MockDriver* driver = static_cast<MercuryCAN::Driver::MockDriver*>(
+        MercuryCAN::Driver::DriverInterface::getInstance()
     );
 
-    Can::Controller::Transmitter tx;
+    MercuryCAN::Controller::Transmitter tx;
 
     constexpr uint16_t identifier  = 0x321;
     volatile uint16_t firstSignal  = 0x1234;
     volatile uint32_t secondSignal = 0x89abcdef;
 
-    Can::Model::Runtime::Frame frame(
+    MercuryCAN::Model::Runtime::Frame frame(
         identifier, 
         &firstSignal, 
         &secondSignal
@@ -76,7 +76,7 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    const Can::Driver::MockDriver::FrameEvent& event = driver->txTrace.front();
+    const MercuryCAN::Driver::MockDriver::FrameEvent& event = driver->txTrace.front();
 
     if (identifier != event.identifier) {
         std::cerr << "Transmitted frame has the wrong identifier!" << std::endl;

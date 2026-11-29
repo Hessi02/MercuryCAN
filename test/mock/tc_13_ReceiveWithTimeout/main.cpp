@@ -22,20 +22,20 @@
 #include <thread>
 
 int main(int argc, char** argv) {
-    Can::Driver::MockDriver* driver = static_cast<Can::Driver::MockDriver*>(
-        Can::Driver::DriverInterface::getInstance()
+    MercuryCAN::Driver::MockDriver* driver = static_cast<MercuryCAN::Driver::MockDriver*>(
+        MercuryCAN::Driver::DriverInterface::getInstance()
     );
 
     constexpr uint16_t identifier  = 0x234;
     constexpr uint8_t receivedByte = 0x5a;
     volatile uint8_t byteToRecv    = 0;
 
-    Can::Model::Runtime::Frame rxFrame(
+    MercuryCAN::Model::Runtime::Frame rxFrame(
         identifier, 
         &byteToRecv
     );
 
-    Can::Controller::Receiver rx;
+    MercuryCAN::Controller::Receiver rx;
 
     std::thread injector([&]() {
         std::this_thread::sleep_for(std::chrono::milliseconds(20));

@@ -18,7 +18,7 @@
 
 #include <MercuryCAN/driver/driverInterface.hpp>
 
-void Can::Controller::Receiver::awaitFrame(Model::Runtime::Frame& frame) {
+void MercuryCAN::Controller::Receiver::awaitFrame(Model::Runtime::Frame& frame) {
     frame.setUpdateFlag(false);
 
     _awaitMessageReceived = false;
@@ -34,7 +34,7 @@ void Can::Controller::Receiver::awaitFrame(Model::Runtime::Frame& frame) {
     driver->removeRxFrame(frame.getIdentifier());
 }
 
-bool Can::Controller::Receiver::awaitFrame(
+bool MercuryCAN::Controller::Receiver::awaitFrame(
     Model::Runtime::Frame& frame,
     const uint32_t& timeoutMs
 ) {
@@ -62,7 +62,7 @@ bool Can::Controller::Receiver::awaitFrame(
     return received;
 }
 
-void Can::Controller::Receiver::addCyclicFrame(
+void MercuryCAN::Controller::Receiver::addCyclicFrame(
     Model::Runtime::CyclicFrame& frame
 ) {
     _cyclicMessages.push_back(&frame);
@@ -72,7 +72,7 @@ void Can::Controller::Receiver::addCyclicFrame(
     driver->setReceiverInstance(this);
 }
 
-void Can::Controller::Receiver::processRxData(
+void MercuryCAN::Controller::Receiver::processRxData(
     const uint16_t& identifier,
     const uint8_t* data,
     const std::size_t& dataLength
@@ -82,7 +82,7 @@ void Can::Controller::Receiver::processRxData(
     bool awaitedFrameProcessed = false;
 
     for (std::size_t i = 0; i < _cyclicMessages.size(); i++) {
-        Can::Model::Runtime::CyclicFrame& frame = *_cyclicMessages.at(i);
+        MercuryCAN::Model::Runtime::CyclicFrame& frame = *_cyclicMessages.at(i);
 
         if (identifier == frame.getIdentifier()) {
             frame.setPayloadData(data, dataLength);

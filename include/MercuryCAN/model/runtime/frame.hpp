@@ -24,7 +24,7 @@
 #include <utility>
 #include <variant>
 
-namespace Can::Model::Runtime 
+namespace MercuryCAN::Model::Runtime 
 {
 
 /**

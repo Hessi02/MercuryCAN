@@ -21,11 +21,11 @@
     #include <MercuryCAN/driver/avrDriver.hpp>
 #endif
 
-Can::Driver::DriverInterface* Can::Driver::DriverInterface::getInstance(void) {
+MercuryCAN::Driver::DriverInterface* MercuryCAN::Driver::DriverInterface::getInstance(void) {
 #ifdef __USE_MOCK_DRIVER
-    static Can::Driver::MockDriver driver;
+    static MercuryCAN::Driver::MockDriver driver;
 #else
-    static Can::Driver::AvrDriver driver;
+    static MercuryCAN::Driver::AvrDriver driver;
 #endif
     return &driver;
 }

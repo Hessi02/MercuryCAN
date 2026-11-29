@@ -1,7 +1,7 @@
 #ifndef __MERCURYCAN_MODEL_CONFIGURATION_DATABASE_HPP__
 #define __MERCURYCAN_MODEL_CONFIGURATION_DATABASE_HPP__
 
-namespace Can::Model::Configuration 
+namespace MercuryCAN::Model::Configuration 
 {
 
 class Database

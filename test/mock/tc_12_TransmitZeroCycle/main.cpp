@@ -19,10 +19,10 @@
 static unsigned int preSendCount = 0;
 static unsigned int sentCount = 0;
 
-void connectNotifications(Can::Model::Runtime::CyclicFrame& frame) {
+void connectNotifications(MercuryCAN::Model::Runtime::CyclicFrame& frame) {
     SignalSlot::MetaObject::connect(
         &frame,
-        &Can::Model::Runtime::Frame::preSend,
+        &MercuryCAN::Model::Runtime::Frame::preSend,
         +[](uint32_t) {
             preSendCount++;
         }
@@ -30,7 +30,7 @@ void connectNotifications(Can::Model::Runtime::CyclicFrame& frame) {
 
     SignalSlot::MetaObject::connect(
         &frame,
-        &Can::Model::Runtime::Frame::sent,
+        &MercuryCAN::Model::Runtime::Frame::sent,
         +[](uint32_t) {
             sentCount++;
         }
@@ -38,7 +38,7 @@ void connectNotifications(Can::Model::Runtime::CyclicFrame& frame) {
 }
 
 bool verifyNoTransmission(
-    const Can::Driver::MockDriver& driver,
+    const MercuryCAN::Driver::MockDriver& driver,
     const std::size_t initialTxCount
 ) {
     if (initialTxCount != driver.txTrace.size()) {
@@ -56,21 +56,21 @@ bool verifyNoTransmission(
 
 void processThreeCycles() {
     for (unsigned int cycle = 0; cycle < 3; cycle++)
-        Can::Controller::Transmitter::processTransmitCycle();
+        MercuryCAN::Controller::Transmitter::processTransmitCycle();
 }
 
 int main(int argc, char** argv) {
-    Can::Driver::MockDriver* driver = static_cast<Can::Driver::MockDriver*>(
-        Can::Driver::DriverInterface::getInstance()
+    MercuryCAN::Driver::MockDriver* driver = static_cast<MercuryCAN::Driver::MockDriver*>(
+        MercuryCAN::Driver::DriverInterface::getInstance()
     );
 
-    Can::Controller::Transmitter transmitter;
+    MercuryCAN::Controller::Transmitter transmitter;
     driver->stopTxTimer();
 
     constexpr uint16_t identifier = 0x402;
     volatile uint8_t byteToTransmit = 0x5a;
 
-    Can::Model::Runtime::CyclicFrame frame(
+    MercuryCAN::Model::Runtime::CyclicFrame frame(
         identifier, 
         0, 
         &byteToTransmit

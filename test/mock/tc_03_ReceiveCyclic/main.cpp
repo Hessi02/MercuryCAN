@@ -20,20 +20,20 @@
 #include <iostream>
 
 int main(int argc, char** argv) {
-    Can::Driver::MockDriver* driver = static_cast<Can::Driver::MockDriver*>(
-        Can::Driver::DriverInterface::getInstance()
+    MercuryCAN::Driver::MockDriver* driver = static_cast<MercuryCAN::Driver::MockDriver*>(
+        MercuryCAN::Driver::DriverInterface::getInstance()
     );
 
     constexpr uint16_t identifier = 0x123;
     volatile uint8_t byteToRecv = 0;
 
-    Can::Model::Runtime::CyclicFrame rxFrame(
+    MercuryCAN::Model::Runtime::CyclicFrame rxFrame(
         identifier,
         10,
         &byteToRecv
     );
 
-    Can::Controller::Receiver rx;
+    MercuryCAN::Controller::Receiver rx;
     rx.addCyclicFrame(rxFrame);
 
     for (uint8_t i = 0; i < 0xff; i++) {

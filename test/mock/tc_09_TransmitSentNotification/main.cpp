@@ -16,29 +16,29 @@
 
 #include <iostream>
 
-static Can::Driver::MockDriver* driver = nullptr;
+static MercuryCAN::Driver::MockDriver* driver = nullptr;
 static unsigned int sentCount          = 0;
 static uint32_t sentTick               = 0;
 static std::size_t traceSizeWhenSent   = 0;
 
 int main(int argc, char** argv) {
-    driver = static_cast<Can::Driver::MockDriver*>(
-        Can::Driver::DriverInterface::getInstance()
+    driver = static_cast<MercuryCAN::Driver::MockDriver*>(
+        MercuryCAN::Driver::DriverInterface::getInstance()
     );
 
-    Can::Controller::Transmitter tx;
+    MercuryCAN::Controller::Transmitter tx;
 
     constexpr uint16_t identifier = 0x456;
     volatile uint8_t value = 0xa5;
     
-    Can::Model::Runtime::Frame frame(
+    MercuryCAN::Model::Runtime::Frame frame(
         identifier, 
         &value
     );
     
     SignalSlot::MetaObject::connect(
         &frame,
-        &Can::Model::Runtime::Frame::sent,
+        &MercuryCAN::Model::Runtime::Frame::sent,
         +[](uint32_t tickCountMs) {
             sentCount++;
             sentTick = tickCountMs;
@@ -64,7 +64,7 @@ int main(int argc, char** argv) {
         return 3;
     }
 
-    const Can::Driver::MockDriver::FrameEvent& event = driver->txTrace.front();
+    const MercuryCAN::Driver::MockDriver::FrameEvent& event = driver->txTrace.front();
 
     if (identifier != event.identifier ||
         1 != event.payload.size()      ||

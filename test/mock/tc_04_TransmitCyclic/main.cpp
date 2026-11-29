@@ -23,8 +23,8 @@
 #include <thread>
 
 int main(int argc, char** argv) {
-    Can::Driver::MockDriver* driver = static_cast<Can::Driver::MockDriver*>(
-        Can::Driver::DriverInterface::getInstance()
+    MercuryCAN::Driver::MockDriver* driver = static_cast<MercuryCAN::Driver::MockDriver*>(
+        MercuryCAN::Driver::DriverInterface::getInstance()
     );
     
     constexpr uint16_t cycleTimeMs = 10;
@@ -33,13 +33,13 @@ int main(int argc, char** argv) {
     constexpr uint16_t identifier = 0x123;
     uint8_t byteToTransmit = 0;
 
-    Can::Model::Runtime::CyclicFrame txFrame(
+    MercuryCAN::Model::Runtime::CyclicFrame txFrame(
         identifier,
         cycleTimeMs,
         &byteToTransmit
     );
 
-    Can::Controller::Transmitter tx;
+    MercuryCAN::Controller::Transmitter tx;
     tx.addCyclicFrame(txFrame);
 
     const uint32_t startTick = driver->getTickCountMs();

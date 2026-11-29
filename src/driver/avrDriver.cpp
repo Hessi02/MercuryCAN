@@ -22,7 +22,7 @@
 #include <avr/io.h>
 #include <avr/sleep.h>
 
-void Can::Driver::AvrDriver::transmit(
+void MercuryCAN::Driver::AvrDriver::transmit(
     const uint16_t& identifier,
     const uint8_t* data,
     const std::size_t& payloadLength
@@ -40,7 +40,7 @@ void Can::Driver::AvrDriver::transmit(
     completeTransmission(messageObject);
 }
 
-void Can::Driver::AvrDriver::forwardReceiveFrame(
+void MercuryCAN::Driver::AvrDriver::forwardReceiveFrame(
     const uint16_t& identifier,
     const uint8_t* data,
     const std::size_t& payloadLength
@@ -49,7 +49,7 @@ void Can::Driver::AvrDriver::forwardReceiveFrame(
         _receiver->processRxData(identifier, data, payloadLength);
 }
 
-void Can::Driver::AvrDriver::addRxFrame(
+void MercuryCAN::Driver::AvrDriver::addRxFrame(
     const uint16_t& identifier, 
     const uint8_t& length
 ) {
@@ -76,7 +76,7 @@ void Can::Driver::AvrDriver::addRxFrame(
 }
 
 __attribute__((noreturn))
-void Can::Driver::AvrDriver::enterIdleSleep(void) const {
+void MercuryCAN::Driver::AvrDriver::enterIdleSleep(void) const {
     set_sleep_mode(SLEEP_MODE_IDLE);
 
     while (true) {
@@ -86,7 +86,7 @@ void Can::Driver::AvrDriver::enterIdleSleep(void) const {
     }
 }
 
-void Can::Driver::AvrDriver::removeRxFrame(
+void MercuryCAN::Driver::AvrDriver::removeRxFrame(
     const uint16_t& identifier
 ) {
     for (uint8_t index = 0; index < _messageObjectCount; index++) {
@@ -107,13 +107,13 @@ void Can::Driver::AvrDriver::removeRxFrame(
     }
 }
 
-void Can::Driver::AvrDriver::setReceiverInstance(
-    Can::Controller::Receiver* recv
+void MercuryCAN::Driver::AvrDriver::setReceiverInstance(
+    MercuryCAN::Controller::Receiver* recv
 ) {
     _receiver = recv;
 }
 
-void Can::Driver::AvrDriver::configureTransmitMessage(
+void MercuryCAN::Driver::AvrDriver::configureTransmitMessage(
     const uint8_t& messageObject,
     const uint16_t& identifier
 ) const {
@@ -126,7 +126,7 @@ void Can::Driver::AvrDriver::configureTransmitMessage(
     CANIDM4 = 0x00;
 }
 
-void Can::Driver::AvrDriver::transmitPayload(
+void MercuryCAN::Driver::AvrDriver::transmitPayload(
     const uint8_t* data, 
     const std::size_t& payloadLength
 ) const {
@@ -136,7 +136,7 @@ void Can::Driver::AvrDriver::transmitPayload(
     CANCDMOB = (1 << CONMOB0) | (payloadLength & 0x0f);
 }
 
-void Can::Driver::AvrDriver::completeTransmission(
+void MercuryCAN::Driver::AvrDriver::completeTransmission(
     const uint8_t& messageObject
 ) {
     while (!(CANSTMOB & (1 << TXOK)))
@@ -147,15 +147,15 @@ void Can::Driver::AvrDriver::completeTransmission(
     freeMessageObject(messageObject);
 }
 
-uint32_t Can::Driver::AvrDriver::getTickCountMs(void) const {
+uint32_t MercuryCAN::Driver::AvrDriver::getTickCountMs(void) const {
     return _tickCountMs;
 }
 
-void Can::Driver::AvrDriver::incrementTickCountMs(void) {
+void MercuryCAN::Driver::AvrDriver::incrementTickCountMs(void) {
     _tickCountMs++;
 }
 
-void Can::Driver::AvrDriver::initHardware(void) const {
+void MercuryCAN::Driver::AvrDriver::initHardware(void) const {
     CANGCON = (1 << SWRES);
     CANGCON = (1 << ENASTB);
 
@@ -175,14 +175,14 @@ void Can::Driver::AvrDriver::initHardware(void) const {
     sei();
 }
 
-void Can::Driver::AvrDriver::activateTxTimer(void) {
+void MercuryCAN::Driver::AvrDriver::activateTxTimer(void) {
     TCCR0A = (1 << WGM01) | (1 << CS01) | (1 << CS00);
     OCR0A = 249;
     TIMSK0 = (1 << OCIE0A);
     sei();
 }
 
-uint8_t Can::Driver::AvrDriver::reserveMessageObject(void) {
+uint8_t MercuryCAN::Driver::AvrDriver::reserveMessageObject(void) {
     for (uint8_t i = 0; i < _messageObjectCount; i++) {
         if (0 == (_usedMessageObjectMask & (1 << i))) {
             _usedMessageObjectMask |= (1 << i);
@@ -193,14 +193,14 @@ uint8_t Can::Driver::AvrDriver::reserveMessageObject(void) {
     return _messageObjectCount;
 }
 
-void Can::Driver::AvrDriver::freeMessageObject(const uint8_t& index) {
+void MercuryCAN::Driver::AvrDriver::freeMessageObject(const uint8_t& index) {
     if (_messageObjectCount <= index)
         return;
 
     _usedMessageObjectMask &= ~(1 << index);
 }
 
-void Can::Driver::AvrDriver::resetMessageObjects(void) const {
+void MercuryCAN::Driver::AvrDriver::resetMessageObjects(void) const {
     for (uint8_t index = 0; index < _messageObjectCount; index++) {
         CANPAGE = (index << 4);
         CANCDMOB = 0;
@@ -218,7 +218,7 @@ void Can::Driver::AvrDriver::resetMessageObjects(void) const {
     }
 }
 
-Can::Driver::AvrDriver::AvrDriver(void) {
+MercuryCAN::Driver::AvrDriver::AvrDriver(void) {
     initHardware();
 }
 
@@ -242,8 +242,8 @@ ISR(CANIT_vect) {
         CANSTMOB = 0x00;
         CANCDMOB = (1 << CONMOB1) | (length & 0x0F);
 
-        Can::Driver::DriverInterface* driver =
-            Can::Driver::DriverInterface::getInstance();
+        MercuryCAN::Driver::DriverInterface* driver =
+            MercuryCAN::Driver::DriverInterface::getInstance();
         driver->forwardReceiveFrame(identifier, data, length);
     } else {
         CANSTMOB = 0x00;
@@ -254,5 +254,5 @@ ISR(CANIT_vect) {
 }
 
 ISR(TIMER0_COMP_vect) {
-    Can::Controller::Transmitter::processTransmitCycle();
+    MercuryCAN::Controller::Transmitter::processTransmitCycle();
 }

@@ -21,14 +21,14 @@
 #include <cstdlib>
 #include <stdint.h>
 
-namespace Can::Controller 
+namespace MercuryCAN::Controller 
 {
 
 class Receiver;
 
 }
 
-namespace Can::Driver 
+namespace MercuryCAN::Driver 
 {
 
 /**

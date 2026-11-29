@@ -23,17 +23,17 @@
 #include <thread>
 
 int main(int argc, char** argv) {
-    Can::Driver::MockDriver* driver = static_cast<Can::Driver::MockDriver*>(
-        Can::Driver::DriverInterface::getInstance()
+    MercuryCAN::Driver::MockDriver* driver = static_cast<MercuryCAN::Driver::MockDriver*>(
+        MercuryCAN::Driver::DriverInterface::getInstance()
     );
 
-    Can::Controller::Receiver rx;
+    MercuryCAN::Controller::Receiver rx;
 
     constexpr uint16_t identifier = 0x100;
     constexpr uint8_t testData = 0xaa;
     volatile uint8_t byteToRecv = 0;
 
-    Can::Model::Runtime::Frame rxFrame(
+    MercuryCAN::Model::Runtime::Frame rxFrame(
         identifier,
         &byteToRecv
     );

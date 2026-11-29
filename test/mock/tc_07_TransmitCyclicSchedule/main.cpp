@@ -25,18 +25,18 @@ static std::size_t preSendCount = 0;
 static std::size_t sentCount = 0;
 
 int main(int argc, char** argv) {
-    Can::Driver::MockDriver* driver = static_cast<Can::Driver::MockDriver*>(
-        Can::Driver::DriverInterface::getInstance()
+    MercuryCAN::Driver::MockDriver* driver = static_cast<MercuryCAN::Driver::MockDriver*>(
+        MercuryCAN::Driver::DriverInterface::getInstance()
     );
 
-    Can::Controller::Transmitter tx;
+    MercuryCAN::Controller::Transmitter tx;
     driver->stopTxTimer();
 
     constexpr uint16_t identifier = 0x234;
     constexpr uint16_t cycleTimeMs = 2;
     volatile uint8_t byteToTransmit = 0x7b;
 
-    Can::Model::Runtime::CyclicFrame txFrame(
+    MercuryCAN::Model::Runtime::CyclicFrame txFrame(
         identifier, 
         cycleTimeMs, 
         &byteToTransmit
@@ -44,7 +44,7 @@ int main(int argc, char** argv) {
 
     SignalSlot::MetaObject::connect(
         &txFrame,
-        &Can::Model::Runtime::Frame::preSend,
+        &MercuryCAN::Model::Runtime::Frame::preSend,
         +[](uint32_t tickCountMs) {
             if (preSendCount < preSendTicks.size())
                 preSendTicks[preSendCount] = tickCountMs;
@@ -55,7 +55,7 @@ int main(int argc, char** argv) {
 
     SignalSlot::MetaObject::connect(
         &txFrame,
-        &Can::Model::Runtime::Frame::sent,
+        &MercuryCAN::Model::Runtime::Frame::sent,
         +[](uint32_t tickCountMs) {
             if (sentCount < sentTicks.size())
                 sentTicks[sentCount] = tickCountMs;
@@ -68,7 +68,7 @@ int main(int argc, char** argv) {
     const std::size_t initialTxCount = driver->txTrace.size();
 
     for (unsigned int cycle = 0; cycle < 4; cycle++)
-        Can::Controller::Transmitter::processTransmitCycle();
+        MercuryCAN::Controller::Transmitter::processTransmitCycle();
 
     if (driver->txTrace.size() != initialTxCount + 2) {
         std::cerr << "Count of transmitted frames is not valid!" << std::endl;
@@ -93,7 +93,7 @@ int main(int argc, char** argv) {
     }
 
     for (std::size_t index = initialTxCount; index < driver->txTrace.size(); index++) {
-        const Can::Driver::MockDriver::FrameEvent& event = driver->txTrace[index];
+        const MercuryCAN::Driver::MockDriver::FrameEvent& event = driver->txTrace[index];
 
         if (identifier != event.identifier          ||
             1 != event.payload.size()               ||

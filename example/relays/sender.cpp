@@ -30,7 +30,7 @@ void readRelayInputs(uint32_t) {
 int main(void) {
     DDRA = 0x00;
     
-    constexpr Can::Model::Configuration::Database dbc(DBC);
+    constexpr MercuryCAN::Model::Configuration::Database dbc(DBC);
 
     auto relayControl = 
         dbc.buildCyclicMessage(
@@ -40,13 +40,13 @@ int main(void) {
 
     SignalSlot::MetaObject::connect(
         &relayControl,
-        &Can::Model::Runtime::Frame::preSend,
+        &MercuryCAN::Model::Runtime::Frame::preSend,
         &readRelayInputs
     );
     
-    Can::Controller::Transmitter tx;
+    MercuryCAN::Controller::Transmitter tx;
     tx.addCyclicFrame(relayControl);
 
-    auto* driver = Can::Driver::DriverInterface::getInstance();
+    auto* driver = MercuryCAN::Driver::DriverInterface::getInstance();
     driver->enterIdleSleep();
 }

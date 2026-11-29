@@ -21,14 +21,14 @@ static unsigned int receivedCount = 0;
 static uint32_t receivedTick = 0;
 
 int main(int argc, char** argv) {
-    Can::Driver::MockDriver* driver = static_cast<Can::Driver::MockDriver*>(
-        Can::Driver::DriverInterface::getInstance()
+    MercuryCAN::Driver::MockDriver* driver = static_cast<MercuryCAN::Driver::MockDriver*>(
+        MercuryCAN::Driver::DriverInterface::getInstance()
     );
 
     constexpr uint16_t identifier = 0x123;
     volatile uint8_t value = 0;
     
-    Can::Model::Runtime::CyclicFrame frame(
+    MercuryCAN::Model::Runtime::CyclicFrame frame(
         identifier, 
         10, 
         &value
@@ -36,14 +36,14 @@ int main(int argc, char** argv) {
         
     SignalSlot::MetaObject::connect(
         &frame,
-        &Can::Model::Runtime::Frame::received,
+        &MercuryCAN::Model::Runtime::Frame::received,
         +[](uint32_t tickCountMs) {
             receivedCount++;
             receivedTick = tickCountMs;
         }
     );
     
-    Can::Controller::Receiver rx;
+    MercuryCAN::Controller::Receiver rx;
     rx.addCyclicFrame(frame);
         
     constexpr uint16_t noiseIdentifier = 0x124;
