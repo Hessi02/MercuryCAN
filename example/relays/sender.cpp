@@ -1,52 +1,27 @@
-/**
- * \file    sender.cpp (relays example)
- * \brief   Periodically sends the relay control state read from PINA.
- *
- * Configures PORTA as an input and registers the DBC-defined RelayControl
- * message for cyclic transmission with a 1 ms cycle time. The message payload
- * is populated from a RAM copy of PINA immediately before transmission. The
- * application then enters idle sleep while the timer interrupt schedules
- * transmissions.
- *
- * \copyright Copyright (C) 2026 Luca Hesselbrock
- *
- * SPDX-License-Identifier: Apache-2.0
- */
-
-#include <MercuryCAN/model/configuration/database.hpp>
-#include <MercuryCAN/driver/driverInterface.hpp>
-#include <MercuryCAN/controller/receiver.hpp>
-#include <MercuryCAN/controller/transmitter.hpp>
-
 #include <avr/io.h>
-#include <util/delay.h>
 
-static volatile uint8_t relayControlValue = 0;
+#include <MercuryCAN/model/interaction/interactionLayer.hpp>
 
-void readRelayInputs(uint32_t) {
-    relayControlValue = PINA;
-}
+using MercuryCAN::Model::Configuration;
+using MercuryCAN::Model::Interaction;
 
 int main(void) {
     DDRA = 0x00;
     
-    constexpr MercuryCAN::Model::Configuration::Database dbc(DBC);
+    constexpr Database dbc(DBC);
+    InteractionLayer::configureFrom(dbc, "Sender");
 
-    auto relayControl = 
-        dbc.buildCyclicMessage(
-            "RelayControl", 
-            &relayControlValue
-        );
+    auto readInputs = 
+        +[](uint32_t) {
+            InteractionLayer::setSignal<uint8_t>("Control.PORTA", PINA);
+        }
 
-    SignalSlot::MetaObject::connect(
-        &relayControl,
-        &MercuryCAN::Model::Runtime::Frame::preSend,
-        &readRelayInputs
+    InteractionLayer::addOnMessagePreSendCallback(
+        "RelayControl",
+        readInputs 
     );
-    
-    MercuryCAN::Controller::Transmitter tx;
-    tx.addCyclicFrame(relayControl);
 
-    auto* driver = MercuryCAN::Driver::DriverInterface::getInstance();
-    driver->enterIdleSleep();
+    InteractionLayer::activate();
+
+    while (true);
 }
