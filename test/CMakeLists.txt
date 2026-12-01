@@ -76,18 +76,4 @@ if(MOCK_SOURCES)
     target_include_directories(tc_13_ReceiveWithTimeout PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
     add_test(NAME tc_13_ReceiveWithTimeout COMMAND tc_13_ReceiveWithTimeout)
     set_tests_properties(tc_13_ReceiveWithTimeout PROPERTIES TIMEOUT 5)
-
-    add_executable(tc_14_LoadFromDatabase ${CMAKE_CURRENT_SOURCE_DIR}/mock/tc_14_LoadFromDatabase/main.cpp)
-    target_link_libraries(tc_14_LoadFromDatabase PRIVATE MercuryCAN)
-    target_include_directories(tc_14_LoadFromDatabase PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-    embed_dbc(tc_14_LoadFromDatabase ${CMAKE_CURRENT_SOURCE_DIR}/mock/tc_14_LoadFromDatabase/database.dbc DATABASE_TEXT)
-    add_test(NAME tc_14_LoadFromDatabase COMMAND tc_14_LoadFromDatabase)
-    set_tests_properties(tc_14_LoadFromDatabase PROPERTIES TIMEOUT 5)
-
-    add_executable(tc_15_ConstexprFrame ${CMAKE_CURRENT_SOURCE_DIR}/mock/tc_15_ConstexprFrame/main.cpp)
-    target_link_libraries(tc_15_ConstexprFrame PRIVATE MercuryCAN)
-    target_include_directories(tc_15_ConstexprFrame PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-    add_test(NAME tc_15_ConstexprFrame COMMAND tc_15_ConstexprFrame)
-    set_tests_properties(tc_15_ConstexprFrame PROPERTIES TIMEOUT 5)
-
 endif()

@@ -29,3 +29,11 @@ MercuryCAN::Driver::DriverInterface* MercuryCAN::Driver::DriverInterface::getIns
 #endif
     return &driver;
 }
+
+void MercuryCAN::Driver::DriverInterface::preTick(uint32_t tickCountMs) {
+    executeAllCallbacks(this, &DriverInterface::preTick, tickCountMs);
+}
+
+void MercuryCAN::Driver::DriverInterface::postTick(uint32_t tickCountMs) {
+    executeAllCallbacks(this, &DriverInterface::postTick, tickCountMs);
+}

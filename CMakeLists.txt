@@ -13,7 +13,7 @@ if(MOCK_SOURCES)
 
     add_library(
         MercuryCAN
-        src/driver/driver.cpp 
+        src/driver/driverInterface.cpp 
         src/driver/mockDriver.cpp
         src/controller/transmitter.cpp 
         src/controller/receiver.cpp
@@ -24,7 +24,7 @@ if(MOCK_SOURCES)
 else()
     add_library(
         MercuryCAN
-        src/driver/driver.cpp 
+        src/driver/driverInterface.cpp
         src/driver/avrDriver.cpp
         src/controller/receiver.cpp
         src/controller/transmitter.cpp 

@@ -79,6 +79,9 @@ void MercuryCAN::Driver::MockDriver::activateTxTimer(void) {
             auto nextCycle = Clock::now();
 
             while (_txTimerRunning.load()) {
+                DriverInterface* driver = MercuryCAN::Driver::DriverInterface::getInstance();
+                emit driver->preTick(driver->getTickCountMs());
+
                 nextCycle += cyclePeriod;
                 std::this_thread::sleep_until(nextCycle);
 
@@ -90,6 +93,8 @@ void MercuryCAN::Driver::MockDriver::activateTxTimer(void) {
                 const auto now = Clock::now();
                 if (nextCycle < now)
                     nextCycle = now;
+
+                emit driver->postTick(driver->getTickCountMs());
             }
         });
     } catch (...) {

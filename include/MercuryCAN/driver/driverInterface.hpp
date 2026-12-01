@@ -18,6 +18,8 @@
 #ifndef __MERCURYCAN_DRIVER_INTERFACE_HPP__
 #define __MERCURYCAN_DRIVER_INTERFACE_HPP__
 
+#include <MercuryCAN/support/metaObject.hpp>
+
 #include <cstdlib>
 #include <stdint.h>
 
@@ -39,7 +41,7 @@ namespace MercuryCAN::Driver
  * communication, timer, and power-management behavior. The interface does not 
  * take ownership of payload buffers or the Receiver instance passed to it.
  */
-class DriverInterface 
+class DriverInterface : public SignalSlot::MetaObject
 {
 public:
     /**
@@ -182,6 +184,31 @@ public:
      * it.
      */
     virtual void incrementTickCountMs(void) = 0;
+
+signals:
+    /**
+     * \brief   Notifies observers immediately before a timer tick is processed.
+     *
+     * The preTick signal is emitted before the transmitter processes its
+     * periodic cycle. Its callbacks run in the timer context and are therefore
+     * time-critical; keep them fast and non-blocking. Use postTick for actions
+     * that should run after the cycle has been processed.
+     *
+     * \param   tickCountMs passes the elapsed tick count in milliseconds.
+     */
+    void preTick(uint32_t tickCountMs);
+
+    /**
+     * \brief   Notifies observers after a timer tick has been processed.
+     *
+     * The postTick signal is emitted after the transmitter has processed its
+     * periodic cycle. It can be used to trigger actions that depend on the
+     * completed cycle. Its callbacks still run in the timer context, so keep
+     * them short and non-blocking.
+     *
+     * \param   tickCountMs passes the elapsed tick count in milliseconds.
+     */
+    void postTick(uint32_t tickCountMs);
 };
 
 }

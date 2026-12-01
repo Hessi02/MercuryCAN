@@ -254,5 +254,9 @@ ISR(CANIT_vect) {
 }
 
 ISR(TIMER0_COMP_vect) {
+    MercuryCAN::Driver::DriverInterface* driver = MercuryCAN::Driver::DriverInterface::getInstance();
+
+    emit driver->preTick(driver->getTickCountMs());
     MercuryCAN::Controller::Transmitter::processTransmitCycle();
+    emit driver->postTick(driver->getTickCountMs());
 }
