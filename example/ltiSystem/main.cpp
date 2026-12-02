@@ -15,16 +15,11 @@ int main(void) {
         &ltiSystem.input
     );    
 
-    MercuryCAN::Model::Runtime::CyclicFrame outputFrame(
-        0x02,
-        1,
-        &ltiSystem.output
-    );
+    MercuryCAN::Controller::Receiver rx;
+    rx.addCyclicFrame(inputFrame);
 
-    MercuryCAN::Controller::Receiver receiver;
-    receiver.addCyclicFrame(inputFrame);
-
-    MercuryCAN::Driver::DriverInterface* driver = MercuryCAN::Driver::DriverInterface::getInstance();
+    MercuryCAN::Driver::DriverInterface* driver = 
+        MercuryCAN::Driver::DriverInterface::getInstance();
     
     SignalSlot::MetaObject::connect(
         driver,
@@ -33,8 +28,14 @@ int main(void) {
         &System::process
     ); 
 
-    MercuryCAN::Controller::Transmitter transmitter;
-    transmitter.addCyclicFrame(outputFrame);
+    MercuryCAN::Model::Runtime::CyclicFrame outputFrame(
+        0x02,
+        1,
+        &ltiSystem.output
+    );
+
+    MercuryCAN::Controller::Transmitter tx;
+    tx.addCyclicFrame(outputFrame);
 
     driver->enterIdleSleep();
 }
