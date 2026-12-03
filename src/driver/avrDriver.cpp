@@ -40,15 +40,6 @@ void MercuryCAN::Driver::AvrDriver::transmit(
     completeTransmission(messageObject);
 }
 
-void MercuryCAN::Driver::AvrDriver::forwardReceiveFrame(
-    const uint16_t& identifier,
-    const uint8_t* data,
-    const std::size_t& payloadLength
-) {
-    if (_receiver)
-        _receiver->processRxData(identifier, data, payloadLength);
-}
-
 void MercuryCAN::Driver::AvrDriver::addRxFrame(
     const uint16_t& identifier, 
     const uint8_t& length
@@ -107,12 +98,6 @@ void MercuryCAN::Driver::AvrDriver::removeRxFrame(
     }
 }
 
-void MercuryCAN::Driver::AvrDriver::setReceiverInstance(
-    MercuryCAN::Controller::Receiver* recv
-) {
-    _receiver = recv;
-}
-
 void MercuryCAN::Driver::AvrDriver::configureTransmitMessage(
     const uint8_t& messageObject,
     const uint16_t& identifier
@@ -145,14 +130,6 @@ void MercuryCAN::Driver::AvrDriver::completeTransmission(
     CANSTMOB = 0x00;
     CANCDMOB = 0x00;
     freeMessageObject(messageObject);
-}
-
-uint32_t MercuryCAN::Driver::AvrDriver::getTickCountMs(void) const {
-    return _tickCountMs;
-}
-
-void MercuryCAN::Driver::AvrDriver::incrementTickCountMs(void) {
-    _tickCountMs++;
 }
 
 void MercuryCAN::Driver::AvrDriver::initHardware(void) const {

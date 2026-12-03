@@ -38,8 +38,7 @@ void MercuryCAN::Driver::MockDriver::forwardReceiveFrame(
     const uint8_t* data,
     const std::size_t& payloadLength
 ) {
-    if (_receiver)
-        _receiver->processRxData(identifier, data, payloadLength);
+    DriverInterface::forwardReceiveFrame(identifier, data, payloadLength);
 
     FrameEvent event;
     event.identifier = identifier;
@@ -49,7 +48,8 @@ void MercuryCAN::Driver::MockDriver::forwardReceiveFrame(
 }
 
 void MercuryCAN::Driver::MockDriver::addRxFrame(
-    const uint16_t& identifier, const uint8_t& length
+    const uint16_t& identifier, 
+    const uint8_t& length
 ) {
 
 }
@@ -113,20 +113,6 @@ void MercuryCAN::Driver::MockDriver::stopTxTimer(void) {
 
 MercuryCAN::Driver::MockDriver::~MockDriver() {
     stopTxTimer();
-}
-
-void MercuryCAN::Driver::MockDriver::setReceiverInstance(
-    MercuryCAN::Controller::Receiver* recv
-) {
-    _receiver = recv;
-}
-
-uint32_t MercuryCAN::Driver::MockDriver::getTickCountMs(void) const {
-    return _tickCountMs.load();
-}
-
-void MercuryCAN::Driver::MockDriver::incrementTickCountMs(void) {
-    _tickCountMs.fetch_add(1);
 }
 
 void MercuryCAN::Driver::MockDriver::injectRxFrame(

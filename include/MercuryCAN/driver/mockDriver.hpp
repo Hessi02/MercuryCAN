@@ -43,7 +43,7 @@ class MockDriver : public DriverInterface
 public:
     friend DriverInterface;
 
-    ~MockDriver();
+    ~MockDriver(void);
     
     /**
      * \brief   Snapshot of a CAN frame observed by the mock driver.
@@ -107,27 +107,12 @@ public:
         const std::size_t& payloadLength
     ) override final;
 
-    /**
-     * \brief   Handles a received frame and records its event for inspection.
-     * 
-     * This method simulates the reception of a CAN frame by the mock driver. It
-     * records the frame's identifier, payload, and the current timestamp, 
-     * storing this information in the rxTrace vector. Tests can use this method 
-     * to verify that the correct frames are being received by the driver, 
-     * ensuring that the library's reception logic behaves as expected. The 
-     * method also forwards the received frame to the registered Receiver
-     * instance, if one is registered.
-     *
-     * \param   identifier passes the CAN identifier of the frame.
-     * \param   data passes the received payload bytes.
-     * \param   payloadLength passes the number of payload bytes.
-     */
     virtual void forwardReceiveFrame(
         const uint16_t& identifier,
         const uint8_t* data,
         const std::size_t& payloadLength
     ) override final;
-
+    
     /**
      * \brief   No-op receive registration required by the driver interface.
      *
@@ -183,42 +168,6 @@ public:
     void stopTxTimer(void);
 
     /**
-     * \brief   Sets the receiver to which incoming frames are forwarded.
-     * 
-     * This method allows tests to register a Receiver instance with the mock
-     * driver. When a frame is received, the mock driver will forward the frame
-     * data to the registered Receiver for processing. The method does not take
-     * ownership of the Receiver instance; it is the responsibility of the test
-     * code to ensure that the Receiver remains valid for the duration of its
-     * use by the mock driver. Tests can use this method to verify that the
-     * driver correctly forwards received frames to the appropriate Receiver,
-     * ensuring that the library's reception logic behaves as expected.
-     *
-     * \param   recv passes a receiver instance; the pointer is not owned.
-     */
-    virtual void setReceiverInstance(Controller::Receiver* recv) override final;
-
-    /**
-     * \brief   Returns the mock driver's current millisecond tick count.
-     * 
-     * This method provides the current tick count in milliseconds, which can be
-     * used by tests to verify the timing behavior of the driver. The tick count
-     * is advanced by the cyclic timer or explicitly by calling
-     * incrementTickCountMs().
-     *
-     * \return  Current tick count in milliseconds.
-     */
-    virtual uint32_t getTickCountMs(void) const override final;
-
-    /**
-     * \brief   Advances the mock driver's millisecond tick count by one.
-     *
-     * This method allows tests to advance time manually. The active cyclic
-     * transmission timer also advances the count once per timer cycle.
-     */
-    virtual void incrementTickCountMs(void) override final;
-
-    /**
      * \brief   Injects a received CAN frame into the mock driver.
      *
      * This helper is used by tests to simulate the arrival of a CAN message
@@ -237,16 +186,6 @@ public:
     );
 
 private:
-    /**
-     * \brief   Non-owning pointer to the receiver for incoming frames.
-     */
-    Controller::Receiver* _receiver = nullptr;
-
-    /**
-     * \brief   Number of elapsed timer ticks, counted in milliseconds.
-     */
-    std::atomic<uint32_t> _tickCountMs = 0;
-
     /**
      * \brief   Indicates whether the cyclic transmission worker is running.
      */

@@ -15,6 +15,8 @@
 
 #include <MercuryCAN/driver/driverInterface.hpp>
 
+#include <MercuryCAN/controller/receiver.hpp>
+
 #define DRIVER_SYS_AT90CAN128 1
 #define DRIVER_SYS_MOCK 2
 #define DRIVER_SYS_SOCKETCAN 3
@@ -46,4 +48,27 @@ void MercuryCAN::Driver::DriverInterface::preTick(uint32_t tickCountMs) {
 
 void MercuryCAN::Driver::DriverInterface::postTick(uint32_t tickCountMs) {
     executeAllCallbacks(this, &DriverInterface::postTick, tickCountMs);
+}
+
+void MercuryCAN::Driver::DriverInterface::forwardReceiveFrame(
+    const uint16_t& identifier,
+    const uint8_t* data,
+    const std::size_t& payloadLength
+) {
+    if (_receiver)
+        _receiver->processRxData(identifier, data, payloadLength);
+}
+
+void MercuryCAN::Driver::DriverInterface::setReceiverInstance(
+    MercuryCAN::Controller::Receiver* recv
+) {
+    _receiver = recv;
+}
+
+uint32_t MercuryCAN::Driver::DriverInterface::getTickCountMs(void) const {
+    return _tickCountMs;
+}
+
+void MercuryCAN::Driver::DriverInterface::incrementTickCountMs(void) {
+    _tickCountMs++;
 }

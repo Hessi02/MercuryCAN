@@ -69,24 +69,6 @@ public:
     ) override final;
 
     /**
-     * \brief   Forwards a received frame to the registered receiver.
-     *
-     * If a receiver has been registered, its processRxData() method is called
-     * with the identifier and payload. If no receiver is registered, the frame
-     * is ignored. While the transmit method can be viewed as the controller's
-     * output, this method is the controller's input. 
-     *
-     * \param   identifier passes the CAN identifier of the received frame.
-     * \param   data passes the received payload bytes.
-     * \param   payloadLength passes the number of received payload bytes.
-     */
-    virtual void forwardReceiveFrame(
-        const uint16_t& identifier,
-        const uint8_t* data,
-        const std::size_t& payloadLength
-    ) override final;
-
-    /**
      * \brief   Configures an available message object to receive a CAN frame.
      *
      * The object is configured to match identifier and accept the specified
@@ -138,43 +120,6 @@ public:
      * messages. 
      */
     virtual void activateTxTimer(void) override final;
-
-    /**
-     * \brief   Sets the receiver used to process incoming CAN frames.
-     *
-     * The receiver pointer is non-owning. The receiver must remain valid for as 
-     * long as this driver may forward frames to it. Only one receiver can be 
-     * registered at a time. Passing a null pointer clears the receiver, and any 
-     * received frames are ignored. The user should always only use one receiver 
-     * instance, as the driver does not support multiple receivers.
-     * 
-     * \todo    Move this implementation to the base class.
-     *
-     * \param   recv passes the receiver instance, or nullptr to clear it.
-     */
-    virtual void setReceiverInstance(Controller::Receiver* recv) override final;
-
-    /**
-     * \brief   Returns the driver's current millisecond tick count.
-     *
-     * The count is used as an elapsed-time reference for cyclic message 
-     * scheduling and callbacks. Its initial value and wraparound behavior are
-     * determined by the concrete driver implementation. 
-     *
-     * \return  Current value of the driver's tick counter.
-     */
-    virtual uint32_t getTickCountMs(void) const override final;
-
-    /**
-     * \brief   Increments the driver's millisecond tick counter.
-     * 
-     * This operation is called by the transmitter's periodic cycle processing. 
-     * The tick count should therefore mirror the hardware timer's value.
-     * Ideally this method would not be public, but the Transmitter needs access
-     * to it when processing timer interrupts. Application code should not call
-     * it.
-     */
-    virtual void incrementTickCountMs(void) override final;
 
 private:
     /**
@@ -283,16 +228,6 @@ private:
      * constructor should not be called again after the instance is created.
      */
     AvrDriver(void);
-
-    /**
-     * \brief   Non-owning pointer to the receiver for incoming frames.
-     */
-    Controller::Receiver* _receiver = nullptr;
-
-    /**
-     * \brief   Number of elapsed timer ticks, counted in milliseconds.
-     */
-    uint32_t _tickCountMs = 0;
 
     /**
      * \brief   Number of message objects available in the AVR CAN controller.

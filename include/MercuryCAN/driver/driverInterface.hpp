@@ -96,7 +96,7 @@ public:
         const uint16_t& identifier,
         const uint8_t* data,
         const std::size_t& payloadLength
-    ) = 0;
+    );
 
     /**
      * \brief   Configures reception for a CAN message.
@@ -161,7 +161,7 @@ public:
      *
      * \param   recv passes a pointer to the receiver instance.
      */
-    virtual void setReceiverInstance(Controller::Receiver* recv) = 0;
+    void setReceiverInstance(Controller::Receiver* recv);
 
     /**
      * \brief   Returns the driver's current millisecond tick count.
@@ -172,7 +172,7 @@ public:
      *
      * \return  Current tick count in milliseconds.
      */
-    virtual uint32_t getTickCountMs(void) const = 0;
+    uint32_t getTickCountMs(void) const;
 
     /**
      * \brief   Advances the driver's millisecond tick count by one.
@@ -183,7 +183,7 @@ public:
      * to it when processing timer interrupts. Application code should not call
      * it.
      */
-    virtual void incrementTickCountMs(void) = 0;
+    void incrementTickCountMs(void);
 
 signals:
     /**
@@ -209,6 +209,10 @@ signals:
      * \param   tickCountMs passes the elapsed tick count in milliseconds.
      */
     void postTick(uint32_t tickCountMs);
+
+protected:
+    Controller::Receiver* _receiver = nullptr;
+    uint32_t _tickCountMs = 0;
 };
 
 }
