@@ -3,10 +3,10 @@
  * \brief   Provides the configured CAN driver instance.
  *
  * DriverInterface::getInstance() owns and returns the single driver instance
- * used by the controllers. The build configuration selects MockDriver when
- * __USE_MOCK_DRIVER is defined; otherwise it selects the AVR hardware driver.
- * The returned pointer is non-owning, and the function-local static instance
- * remains available for the lifetime of the program.
+ * used by the controllers. The build configuration selects the implementation
+ * through __DRIVER_SYS. The returned pointer is non-owning, and the
+ * function-local static instance remains available for the lifetime of the
+ * program.
  *
  * \copyright Copyright (C) 2026 Luca Hesselbrock
  *
@@ -15,16 +15,26 @@
 
 #include <MercuryCAN/driver/driverInterface.hpp>
 
-#ifdef __USE_MOCK_DRIVER
+#define DRIVER_SYS_AT90CAN128 1
+#define DRIVER_SYS_MOCK 2
+#define DRIVER_SYS_SOCKETCAN 3
+
+#ifndef __DRIVER_SYS
+    #error "__DRIVER_SYS must select a supported driver system"
+#elif __DRIVER_SYS == DRIVER_SYS_MOCK
     #include <MercuryCAN/driver/mockDriver.hpp>
-#else
+#elif __DRIVER_SYS == DRIVER_SYS_AT90CAN128
     #include <MercuryCAN/driver/avrDriver.hpp>
+#elif __DRIVER_SYS == DRIVER_SYS_SOCKETCAN
+    #error "The SocketCAN driver system is recognized but not implemented"
+#else
+    #error "Unsupported __DRIVER_SYS value"
 #endif
 
 MercuryCAN::Driver::DriverInterface* MercuryCAN::Driver::DriverInterface::getInstance(void) {
-#ifdef __USE_MOCK_DRIVER
+#if __DRIVER_SYS == DRIVER_SYS_MOCK
     static MercuryCAN::Driver::MockDriver driver;
-#else
+#elif __DRIVER_SYS == DRIVER_SYS_AT90CAN128
     static MercuryCAN::Driver::AvrDriver driver;
 #endif
     return &driver;

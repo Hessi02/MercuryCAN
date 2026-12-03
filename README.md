@@ -1,6 +1,16 @@
 # MercuryCAN
 An easy-to-use C++23 CAN library optimized for the AT90CAN128 microcontroller.
 
+## Driver selection
+
+Select the driver with the CMake cache variable `DRIVER_SYS`:
+
+- `AT90CAN128` selects the AVR CAN controller (default).
+- `Mock` selects the test driver.
+- `SocketCAN` is reserved as a recognized option; its driver is not implemented yet.
+
+For example, configure the mock build with `cmake --preset mock`.
+
 <p align="center">
     <img src="res/icons/logo.png" alt="MercuryCAN" width="180">
 </p>

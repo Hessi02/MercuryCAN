@@ -14,7 +14,7 @@
             "toolchainFile": "${sourceDir}/res/cmake/host-toolchain.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
-                "MOCK_SOURCES": "ON"
+                "DRIVER_SYS": "Mock"
             }
         },
         {
@@ -25,7 +25,7 @@
             "toolchainFile": "${sourceDir}/res/cmake/avr-gcc-toolchain.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
-                "MOCK_SOURCES": "OFF",
+                "DRIVER_SYS": "AT90CAN128",
                 "MCU": "at90can128"
             }
         }

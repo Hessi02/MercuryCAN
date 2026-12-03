@@ -1,4 +1,4 @@
-if(MOCK_SOURCES)
+if(DRIVER_SYS STREQUAL "Mock")
     add_executable(tc_01_ReceiveSingleShot ${CMAKE_CURRENT_SOURCE_DIR}/mock/tc_01_ReceiveSingleShot/main.cpp)
     target_link_libraries(tc_01_ReceiveSingleShot PRIVATE MercuryCAN)
     target_include_directories(tc_01_ReceiveSingleShot PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

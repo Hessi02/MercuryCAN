@@ -8,7 +8,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/res/cmake/embed_dbc.cmake")
 
-if(MOCK_SOURCES)
+set(DRIVER_SYS "AT90CAN128" CACHE STRING "CAN driver system")
+set_property(CACHE DRIVER_SYS PROPERTY STRINGS "AT90CAN128" "Mock" "SocketCAN")
+
+if(DRIVER_SYS STREQUAL "Mock")
     find_package(Threads REQUIRED)
 
     add_library(
@@ -19,9 +22,9 @@ if(MOCK_SOURCES)
         src/controller/receiver.cpp
     )
 
-    target_compile_definitions(MercuryCAN PRIVATE __USE_MOCK_DRIVER)
+    target_compile_definitions(MercuryCAN PRIVATE __DRIVER_SYS=DRIVER_SYS_MOCK)
     target_link_libraries(MercuryCAN PRIVATE Threads::Threads)
-else()
+elseif(DRIVER_SYS STREQUAL "AT90CAN128")
     add_library(
         MercuryCAN
         src/driver/driverInterface.cpp
@@ -50,6 +53,11 @@ else()
         MercuryCAN PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/lib/avr-libstdcpp/include"
     )
+    target_compile_definitions(MercuryCAN PRIVATE __DRIVER_SYS=DRIVER_SYS_AT90CAN128)
+elseif(DRIVER_SYS STREQUAL "SocketCAN")
+    message(FATAL_ERROR "DRIVER_SYS=SocketCAN is recognized, but the SocketCAN driver is not implemented yet")
+else()
+    message(FATAL_ERROR "Unsupported DRIVER_SYS='${DRIVER_SYS}'. Choose AT90CAN128, Mock, or SocketCAN.")
 endif()
 
 enable_testing()
