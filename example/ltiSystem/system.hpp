@@ -8,8 +8,8 @@
 class System : public SignalSlot::MetaObject
 {
 public: 
-    double output;
-    double input;
+    volatile double output;
+    volatile double input;
 
     void process(uint32_t tickCountMs);
 };

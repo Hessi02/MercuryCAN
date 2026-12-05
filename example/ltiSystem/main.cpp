@@ -6,6 +6,9 @@
 #include <MercuryCAN/support/metaObject.hpp>
 #include <MercuryCAN/driver/driverInterface.hpp>
 
+static volatile unsigned char systemState = 0;
+static volatile unsigned char rollingCounter = 0;
+    
 int main(void) {
     System ltiSystem;
 
@@ -34,8 +37,26 @@ int main(void) {
         &ltiSystem.output
     );
 
+    MercuryCAN::Model::Runtime::CyclicFrame statusFrame(
+        0x03,
+        1,
+        &systemState,
+        &rollingCounter
+    );
+
+    SignalSlot::MetaObject::connect(
+        &statusFrame,
+        &MercuryCAN::Model::Runtime::CyclicFrame::sent,
+        +[](uint32_t) {
+            rollingCounter += 1;               
+        }
+    );
+
     MercuryCAN::Controller::Transmitter tx;
     tx.addCyclicFrame(outputFrame);
+    tx.addCyclicFrame(statusFrame);
+
+    systemState = 4;
 
     driver->enterIdleSleep();
 }
