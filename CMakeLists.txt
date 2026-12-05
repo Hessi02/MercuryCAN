@@ -54,17 +54,6 @@ elseif(DRIVER_SYS STREQUAL "AT90CAN128")
         "${CMAKE_CURRENT_SOURCE_DIR}/lib/avr-libstdcpp/include"
     )
     target_compile_definitions(MercuryCAN PRIVATE __DRIVER_SYS=DRIVER_SYS_AT90CAN128)
-elseif(DRIVER_SYS STREQUAL "SocketCAN")
-    add_library(
-        MercuryCAN
-        src/driver/driverInterface.cpp
-        src/driver/socketCanDriver.cpp
-        src/controller/receiver.cpp
-        src/controller/transmitter.cpp
-    )
-    
-    target_compile_definitions(MercuryCAN PRIVATE __DRIVER_SYS=DRIVER_SYS_SOCKETCAN)
-    target_link_libraries(MercuryCAN PRIVATE Threads::Threads)
 else()
     message(FATAL_ERROR "Unsupported DRIVER_SYS='${DRIVER_SYS}'. Choose AT90CAN128, Mock, or SocketCAN.")
 endif()

@@ -27,8 +27,6 @@
     #include <MercuryCAN/driver/mockDriver.hpp>
 #elif __DRIVER_SYS == DRIVER_SYS_AT90CAN128
     #include <MercuryCAN/driver/avrDriver.hpp>
-#elif __DRIVER_SYS == DRIVER_SYS_SOCKETCAN
-    #error "The SocketCAN driver system is recognized but not implemented"
 #else
     #error "Unsupported __DRIVER_SYS value"
 #endif
