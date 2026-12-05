@@ -88,3 +88,81 @@ int main(void) {
 ```
 
 In the future, a DBC parser is to be added, along with an interaction layer to serve as a user access point.
+
+## CMake integration
+
+MercuryCAN can be integrated into another CMake project in the following ways.
+In both build variants, link the imported target `MercuryCAN::MercuryCAN`; include paths,
+C++23 and, for the Mock driver, the thread dependency are provided automatically.
+
+### 1. Add the source directory
+
+For a locally available checkout, add the MercuryCAN directory to the parent project:
+
+```cmake
+set(DRIVER_SYS "AT90CAN128" CACHE STRING "CAN driver system")
+set(BUILD_MERCURYCAN_TESTS OFF CACHE BOOL "Build MercuryCAN tests")
+set(BUILD_MERCURYCAN_EXAMPLES OFF CACHE BOOL "Build MercuryCAN examples")
+
+add_subdirectory(path/to/MercuryCAN)
+
+add_executable(my_application main.cpp)
+target_link_libraries(my_application PRIVATE MercuryCAN::MercuryCAN)
+```
+
+Use `DRIVER_SYS=Mock` for host builds and tests or `DRIVER_SYS=AT90CAN128`
+for an AVR toolchain build.
+
+### 2. Download the source with FetchContent
+
+When the dependency should be downloaded and built by CMake:
+
+```cmake
+include(FetchContent)
+
+FetchContent_Declare(
+    MercuryCAN
+    GIT_REPOSITORY https://github.com/Hessi02/MercuryCAN.git
+    GIT_TAG main
+)
+
+set(BUILD_MERCURYCAN_TESTS OFF CACHE BOOL "")
+set(BUILD_MERCURYCAN_EXAMPLES OFF CACHE BOOL "")
+FetchContent_MakeAvailable(MercuryCAN)
+
+add_executable(my_application main.cpp)
+target_link_libraries(my_application PRIVATE MercuryCAN::MercuryCAN)
+```
+
+Replace `GIT_TAG main` with a released tag or commit for reproducible builds.
+
+### 3. Install and find the package
+
+MercuryCAN can be built and installed first:
+
+```bash
+cmake --fresh -S . -B build -DDRIVER_SYS=AT90CAN128 \
+    -DBUILD_MERCURYCAN_TESTS=OFF \
+    -DBUILD_MERCURYCAN_EXAMPLES=OFF
+cmake --build build
+cmake --install build --prefix /desired/install/prefix
+```
+
+The consuming project locates the installation with `find_package`:
+
+```cmake
+cmake_minimum_required(VERSION 3.20)
+project(MyApplication LANGUAGES CXX)
+
+find_package(MercuryCAN REQUIRED)
+
+add_executable(my_application main.cpp)
+target_link_libraries(my_application PRIVATE MercuryCAN::MercuryCAN)
+```
+
+Configure the consumer with the install prefix if it is not in a standard location:
+
+```bash
+cmake -S . -B build -DCMAKE_PREFIX_PATH=/desired/install/prefix
+cmake --build build
+```
