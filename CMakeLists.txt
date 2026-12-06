@@ -38,7 +38,7 @@ if (CMAKE_SYSTEM_PROCESSOR STREQUAL "avr")
         MercuryCAN PRIVATE 
         CMAKE_DRIVER_NAME=MercuryCAN::Driver::AvrDriver
     )
-elseif()
+else()
     message("[${CMAKE_SYSTEM_PROCESSOR}] Linking Threads::Threads to target build." )
     
     target_compile_definitions(
