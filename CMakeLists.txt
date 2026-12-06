@@ -5,8 +5,16 @@ project(MercuryCAN VERSION 1.0.0 LANGUAGES CXX)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-option(BUILD_MERCURYCAN_TESTS "Build MercuryCAN tests" ON)
-option(BUILD_MERCURYCAN_EXAMPLES "Build MercuryCAN examples" ON)
+if(PROJECT_IS_TOP_LEVEL)
+    set(MERCURYCAN_TESTS_DEFAULT ON)
+    set(MERCURYCAN_EXAMPLES_DEFAULT ON)
+else()
+    set(MERCURYCAN_TESTS_DEFAULT OFF)
+    set(MERCURYCAN_EXAMPLES_DEFAULT OFF)
+endif()
+
+option(BUILD_MERCURYCAN_TESTS "Build MercuryCAN tests" ${MERCURYCAN_TESTS_DEFAULT})
+option(BUILD_MERCURYCAN_EXAMPLES "Build MercuryCAN examples" ${MERCURYCAN_EXAMPLES_DEFAULT})
 
 find_package(Threads REQUIRED)
 
@@ -18,6 +26,10 @@ add_library(
     src/controller/transmitter.cpp 
     src/controller/receiver.cpp
 )
+
+add_library(MercuryCAN::MercuryCAN ALIAS MercuryCAN)
+
+target_compile_features(MercuryCAN PUBLIC cxx_std_23)
 
 if (CMAKE_SYSTEM_PROCESSOR STREQUAL "avr")
     message("[${CMAKE_SYSTEM_PROCESSOR}] Including avr-libstcpp to enable STL support." )
@@ -56,6 +68,46 @@ target_include_directories(
     MercuryCAN PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
     "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
+)
+
+install(
+    TARGETS MercuryCAN
+    EXPORT MercuryCANTargets
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+install(
+    DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include/
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+install(
+    EXPORT MercuryCANTargets
+    FILE MercuryCANTargets.cmake
+    NAMESPACE MercuryCAN::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/MercuryCAN
+)
+
+configure_package_config_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/res/cmake/MercuryCANConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/MercuryCANConfig.cmake
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/MercuryCAN
+)
+
+write_basic_package_version_file(
+    ${CMAKE_CURRENT_BINARY_DIR}/MercuryCANConfigVersion.cmake
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion
+)
+
+install(
+    FILES
+    ${CMAKE_CURRENT_BINARY_DIR}/MercuryCANConfig.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/MercuryCANConfigVersion.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/MercuryCAN
 )
 
 if(BUILD_MERCURYCAN_TESTS)

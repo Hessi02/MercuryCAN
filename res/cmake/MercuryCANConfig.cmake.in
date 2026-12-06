@@ -1,0 +1,11 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+if(NOT CMAKE_SYSTEM_PROCESSOR STREQUAL "avr")
+    find_dependency(Threads)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/MercuryCANTargets.cmake")
+
+check_required_components(MercuryCAN)
