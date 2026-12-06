@@ -16,8 +16,6 @@ endif()
 option(BUILD_MERCURYCAN_TESTS "Build MercuryCAN tests" ${MERCURYCAN_TESTS_DEFAULT})
 option(BUILD_MERCURYCAN_EXAMPLES "Build MercuryCAN examples" ${MERCURYCAN_EXAMPLES_DEFAULT})
 
-find_package(Threads REQUIRED)
-
 add_library(
     MercuryCAN
     src/driver/driverInterface.cpp 
@@ -52,6 +50,8 @@ if (CMAKE_SYSTEM_PROCESSOR STREQUAL "avr")
     )
 else()
     message("[${CMAKE_SYSTEM_PROCESSOR}] Linking Threads::Threads to target build." )
+    
+    find_package(Threads REQUIRED)
     
     target_compile_definitions(
         MercuryCAN PRIVATE 
