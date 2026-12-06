@@ -32,6 +32,28 @@ target_compile_features(MercuryCAN PUBLIC cxx_std_23)
 if (CMAKE_SYSTEM_PROCESSOR STREQUAL "avr")
     message("[${CMAKE_SYSTEM_PROCESSOR}] Including avr-libstcpp to enable STL support." )
 
+    set(
+        AVR_LIBSTDCPP_DIR 
+        ${CMAKE_CURRENT_SOURCE_DIR}/lib/avr-libstdcpp
+    )
+
+    set(
+        AVR_LIBSTDCPP_INCLUDE_DIR
+        "${AVR_LIBSTDCPP_DIR}/include"
+    )
+
+    file(
+        GLOB AVR_LIBSTDCPP_SOURCES
+        CONFIGURE_DEPENDS
+        "${AVR_LIBSTDCPP_DIR}/src/*.cc"
+    )
+
+    file(
+        GLOB AVR_LIBSTDCPP_RUNTIME_SOURCES
+        CONFIGURE_DEPENDS
+        "${AVR_LIBSTDCPP_DIR}/runtime/*.cpp"
+    )
+        
     target_sources(
         MercuryCAN PRIVATE
         ${AVR_LIBSTDCPP_SOURCES}
