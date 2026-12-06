@@ -134,4 +134,4 @@ target_link_libraries(
 )
 ```
 
-It should be noted that the configuration must be adapted to your project and, ideally, moved into a toolchain file.
+It should be noted that the configuration before `project()` must be adapted to your project and, ideally, moved into a toolchain file.
