@@ -1,16 +1,15 @@
 #include "system.hpp"
 
-#include <MercuryCAN/model/runtime/cyclicFrame.hpp>
-#include <MercuryCAN/controller/receiver.hpp>
-#include <MercuryCAN/controller/transmitter.hpp>
-#include <MercuryCAN/support/metaObject.hpp>
-#include <MercuryCAN/driver/driverInterface.hpp>
+#include <MercuryCAN.hpp>
 
-static volatile unsigned char systemState = 0;
-static volatile unsigned char rollingCounter = 0;
-    
+static volatile unsigned char aliveCounter = 0;
+static volatile unsigned char systemActive = 0;
+
 int main(void) {
     System ltiSystem;
+
+    MercuryCAN::Controller::Receiver rx;
+    MercuryCAN::Controller::Transmitter tx;
 
     MercuryCAN::Model::Runtime::CyclicFrame inputFrame(
         0x01,
@@ -18,8 +17,18 @@ int main(void) {
         &ltiSystem.input
     );    
 
-    MercuryCAN::Controller::Receiver rx;
-    rx.addCyclicFrame(inputFrame);
+    MercuryCAN::Model::Runtime::CyclicFrame outputFrame(
+        0x02,
+        1,
+        &ltiSystem.output
+    );
+
+    MercuryCAN::Model::Runtime::CyclicFrame statusFrame(
+        0x03,
+        100,
+        &systemActive,
+        &aliveCounter
+    );
 
     MercuryCAN::Driver::DriverInterface* driver = 
         MercuryCAN::Driver::DriverInterface::getInstance();
@@ -30,33 +39,19 @@ int main(void) {
         &ltiSystem,
         &System::process
     ); 
-
-    MercuryCAN::Model::Runtime::CyclicFrame outputFrame(
-        0x02,
-        1,
-        &ltiSystem.output
-    );
-
-    MercuryCAN::Model::Runtime::CyclicFrame statusFrame(
-        0x03,
-        1,
-        &systemState,
-        &rollingCounter
-    );
-
+    
     SignalSlot::MetaObject::connect(
         &statusFrame,
         &MercuryCAN::Model::Runtime::CyclicFrame::sent,
         +[](uint32_t) {
-            rollingCounter += 1;               
+            systemActive = 1;
+            aliveCounter += 1;               
         }
     );
 
-    MercuryCAN::Controller::Transmitter tx;
+    rx.addCyclicFrame(inputFrame);
     tx.addCyclicFrame(outputFrame);
     tx.addCyclicFrame(statusFrame);
-
-    systemState = 4;
 
     driver->enterIdleSleep();
 }
