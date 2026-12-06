@@ -88,3 +88,50 @@ int main(void) {
 ```
 
 In the future, a DBC parser is to be added, along with an interaction layer to serve as a user access point.
+
+## CMake Integration
+
+Integrating this library via CMake is relatively straightforward. It is recommended to consider using 'FetchContent'. Alternatively, local integration is also possible. An example CMake configuration for your project might look like this:
+
+```cmake
+cmake_minimum_required(VERSION 3.20)
+
+set(CMAKE_SYSTEM_NAME Generic)
+set(CMAKE_SYSTEM_PROCESSOR avr)
+
+set(CMAKE_C_STANDARD 23)
+set(CMAKE_CXX_STANDARD 23)
+
+set(CMAKE_C_COMPILER avr-gcc)
+set(CMAKE_CXX_COMPILER avr-g++)
+
+set(MCU at90can128)
+set(FRQ 16000000UL)
+
+set(CMAKE_CXX_FLAGS "-mmcu=${MCU} -DF_CPU=${FRQ} -Ofast -Wall -fno-threadsafe-statics")
+set(CMAKE_EXE_LINKER_FLAGS "-mmcu=${MCU}")
+
+project(MyApplication LANGUAGES CXX)
+
+include(FetchContent)
+
+FetchContent_Declare(
+    MercuryCAN
+    GIT_REPOSITORY https://github.com/Hessi02/MercuryCAN.git
+    GIT_TAG main 
+)
+
+FetchContent_MakeAvailable(MercuryCAN)
+
+add_executable(
+    MyApplication.elf 
+    src/main.cpp
+)
+
+target_link_libraries(
+    MyApplication.elf PRIVATE
+    MercuryCAN::MercuryCAN
+)
+```
+
+It should be noted that the configuration must be adapted to your project and, ideally, moved into a toolchain file.
