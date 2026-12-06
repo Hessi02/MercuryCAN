@@ -19,17 +19,9 @@ add_library(
     src/controller/receiver.cpp
 )
 
-if(CMAKE_PRESET_NAME STREQUAL "mock")
-    target_compile_definitions(
-        MercuryCAN PRIVATE 
-        CMAKE_DRIVER_NAME=MercuryCAN::Driver::MockDriver
-    )
+if (CMAKE_SYSTEM_PROCESSOR STREQUAL "avr")
+    message("[${CMAKE_SYSTEM_PROCESSOR}] Including avr-libstcpp to enable STL support." )
 
-    target_link_libraries(
-        MercuryCAN PUBLIC 
-        Threads::Threads
-    )
-elseif(CMAKE_PRESET_NAME STREQUAL "avr")
     target_sources(
         MercuryCAN PRIVATE
         ${AVR_LIBSTDCPP_SOURCES}
@@ -45,6 +37,18 @@ elseif(CMAKE_PRESET_NAME STREQUAL "avr")
     target_compile_definitions(
         MercuryCAN PRIVATE 
         CMAKE_DRIVER_NAME=MercuryCAN::Driver::AvrDriver
+    )
+elseif()
+    message("[${CMAKE_SYSTEM_PROCESSOR}] Linking Threads::Threads to target build." )
+    
+    target_compile_definitions(
+        MercuryCAN PRIVATE 
+        CMAKE_DRIVER_NAME=MercuryCAN::Driver::MockDriver
+    )
+
+    target_link_libraries(
+        MercuryCAN PUBLIC 
+        Threads::Threads
     )
 endif()
 

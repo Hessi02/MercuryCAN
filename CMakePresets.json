@@ -14,7 +14,8 @@
             "toolchainFile": "${sourceDir}/res/cmake/host-toolchain.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
-                "CMAKE_PRESET_NAME": "mock"
+                "BUILD_MERCURYCAN_TESTS": "On",
+                "BUILD_MERCURYCAN_EXAMPLES": "Off"
             }
         },
         {
@@ -25,7 +26,8 @@
             "toolchainFile": "${sourceDir}/res/cmake/avr-gcc-toolchain.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
-                "CMAKE_PRESET_NAME": "avr",
+                "BUILD_MERCURYCAN_TESTS": "Off",
+                "BUILD_MERCURYCAN_EXAMPLES": "On",
                 "MCU": "at90can128"
             }
         }
