@@ -17,6 +17,8 @@
 #ifndef __MERCURYCAN_DRIVER_AVR_DRIVER_HPP__
 #define __MERCURYCAN_DRIVER_AVR_DRIVER_HPP__
 
+#ifdef __AVR
+
 #include <MercuryCAN/driver/driverInterface.hpp>
 
 #include <cstdlib>
@@ -241,5 +243,7 @@ private:
 };
 
 }
+
+#endif
 
 #endif  //__MERCURYCAN_DRIVER_AVR_DRIVER_HPP__

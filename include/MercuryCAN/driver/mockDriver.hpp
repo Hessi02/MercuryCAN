@@ -17,6 +17,12 @@
 #ifndef __MERCURYCAN_DRIVER_MOCK_DRIVER_HPP__
 #define __MERCURYCAN_DRIVER_MOCK_DRIVER_HPP__
 
+#if defined(_WIN32)     || \
+    defined(_WIN64)     || \
+    defined(__linux__)  || \
+    defined(__unix__)   || \
+    defined(__APPLE__)
+
 #include <MercuryCAN/driver/driverInterface.hpp>
 
 #include <atomic>
@@ -205,4 +211,6 @@ private:
 
 }
 
-#endif  //__MERCURYCAN_DRIVER_MOCK_DRIVER_HPP__
+#endif
+
+#endif //__MERCURYCAN_DRIVER_MOCK_DRIVER_HPP__

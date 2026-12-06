@@ -10,10 +10,7 @@ set(MERCURYCAN_LINK_THREADS OFF)
 option(BUILD_MERCURYCAN_TESTS "Build MercuryCAN tests" ON)
 option(BUILD_MERCURYCAN_EXAMPLES "Build MercuryCAN examples" ON)
 
-set(DRIVER_SYS "AT90CAN128" CACHE STRING "CAN driver system")
-set_property(CACHE DRIVER_SYS PROPERTY STRINGS "AT90CAN128" "Mock")
-
-if(DRIVER_SYS STREQUAL "Mock")
+if(CMAKE_PRESET_NAME STREQUAL "mock")
     find_package(Threads REQUIRED)
     set(MERCURYCAN_LINK_THREADS ON)
 
@@ -25,9 +22,9 @@ if(DRIVER_SYS STREQUAL "Mock")
         src/controller/receiver.cpp
     )
 
-    target_compile_definitions(MercuryCAN PRIVATE __DRIVER_SYS=DRIVER_SYS_MOCK)
+    target_compile_definitions(MercuryCAN PRIVATE CMAKE_DRIVER_NAME=MercuryCAN::Driver::MockDriver)
     target_link_libraries(MercuryCAN PUBLIC Threads::Threads)
-elseif(DRIVER_SYS STREQUAL "AT90CAN128")
+elseif(CMAKE_PRESET_NAME STREQUAL "avr")
     add_library(
         MercuryCAN
         src/driver/driverInterface.cpp
@@ -43,7 +40,7 @@ elseif(DRIVER_SYS STREQUAL "AT90CAN128")
 
     file(
         GLOB AVR_LIBSTDCPP_RUNTIME_SOURCES
-         "${CMAKE_CURRENT_SOURCE_DIR}/lib/avr-libstdcpp/runtime/*.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/lib/avr-libstdcpp/runtime/*.cpp"
     )
 
     target_sources(
@@ -57,9 +54,10 @@ elseif(DRIVER_SYS STREQUAL "AT90CAN128")
         "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/lib/avr-libstdcpp/include>"
         "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
     )
-    target_compile_definitions(MercuryCAN PRIVATE __DRIVER_SYS=DRIVER_SYS_AT90CAN128)
+    
+    target_compile_definitions(MercuryCAN PRIVATE CMAKE_DRIVER_NAME=MercuryCAN::Driver::AvrDriver)
 else()
-    message(FATAL_ERROR "Unsupported DRIVER_SYS='${DRIVER_SYS}'. Choose AT90CAN128, Mock, or SocketCAN.")
+    message(FATAL_ERROR "Unsupported target '${CMAKE_PRESET_NAME}'! Choose mock or avr.")
 endif()
 
 add_library(MercuryCAN::MercuryCAN ALIAS MercuryCAN)

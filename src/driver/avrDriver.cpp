@@ -14,6 +14,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#ifdef __AVR
+
 #include <MercuryCAN/driver/avrDriver.hpp>
 #include <MercuryCAN/controller/receiver.hpp>
 #include <MercuryCAN/controller/transmitter.hpp>
@@ -237,3 +239,5 @@ ISR(TIMER0_COMP_vect) {
     MercuryCAN::Controller::Transmitter::processTransmitCycle();
     emit driver->postTick(driver->getTickCountMs());
 }
+
+#endif

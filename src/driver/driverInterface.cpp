@@ -17,26 +17,11 @@
 
 #include <MercuryCAN/controller/receiver.hpp>
 
-#define DRIVER_SYS_AT90CAN128 1
-#define DRIVER_SYS_MOCK 2
-#define DRIVER_SYS_SOCKETCAN 3
-
-#ifndef __DRIVER_SYS
-    #error "__DRIVER_SYS must select a supported driver system"
-#elif __DRIVER_SYS == DRIVER_SYS_MOCK
-    #include <MercuryCAN/driver/mockDriver.hpp>
-#elif __DRIVER_SYS == DRIVER_SYS_AT90CAN128
-    #include <MercuryCAN/driver/avrDriver.hpp>
-#else
-    #error "Unsupported __DRIVER_SYS value"
-#endif
+#include <MercuryCAN/driver/mockDriver.hpp>
+#include <MercuryCAN/driver/avrDriver.hpp>
 
 MercuryCAN::Driver::DriverInterface* MercuryCAN::Driver::DriverInterface::getInstance(void) {
-#if __DRIVER_SYS == DRIVER_SYS_MOCK
-    static MercuryCAN::Driver::MockDriver driver;
-#elif __DRIVER_SYS == DRIVER_SYS_AT90CAN128
-    static MercuryCAN::Driver::AvrDriver driver;
-#endif
+    static CMAKE_DRIVER_NAME driver;   
     return &driver;
 }
 

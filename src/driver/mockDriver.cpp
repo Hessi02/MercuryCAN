@@ -14,6 +14,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#if defined(_WIN32)     || \
+    defined(_WIN64)     || \
+    defined(__linux__)  || \
+    defined(__unix__)   || \
+    defined(__APPLE__)
+
 #include <MercuryCAN/driver/mockDriver.hpp>
 #include <MercuryCAN/controller/receiver.hpp>
 #include <MercuryCAN/controller/transmitter.hpp>
@@ -122,3 +128,5 @@ void MercuryCAN::Driver::MockDriver::injectRxFrame(
 ) {
     forwardReceiveFrame(identifier, data, payloadLength);
 }
+
+#endif
