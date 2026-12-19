@@ -44,7 +44,8 @@ int main(int argc, char** argv) {
     );
 
     SignalSlot::MetaObject::connect(
-        &txFrame, &MercuryCAN::Model::Runtime::Frame::preSend,
+        &txFrame, 
+        &MercuryCAN::Model::Runtime::Frame::preSend,
         +[](uint32_t tickCountMs) {
             if (preSendCount < preSendTicks.size())
                 preSendTicks[preSendCount] = tickCountMs;
@@ -54,7 +55,8 @@ int main(int argc, char** argv) {
     );
 
     SignalSlot::MetaObject::connect(
-        &txFrame, &MercuryCAN::Model::Runtime::Frame::sent,
+        &txFrame, 
+        &MercuryCAN::Model::Runtime::Frame::sent,
         +[](uint32_t tickCountMs) {
             if (sentCount < sentTicks.size())
                 sentTicks[sentCount] = tickCountMs;
@@ -66,7 +68,7 @@ int main(int argc, char** argv) {
     tx.addCyclicFrame(txFrame);
     const std::size_t initialTxCount = driver->txTrace.size();
 
-    for (unsigned int cycle = 0; cycle < 4; cycle++)
+    for (unsigned int i = 0; i < 4; i++)
         MercuryCAN::Controller::Transmitter::processTransmitCycle();
 
     if (driver->txTrace.size() != initialTxCount + 2) {
@@ -79,21 +81,21 @@ int main(int argc, char** argv) {
         return 2;
     }
 
-    for (std::size_t index = 0; index < sentTicks.size(); index++) {
-        if (preSendTicks[index] != sentTicks[index]) {
+    for (std::size_t i = 0; i < sentTicks.size(); i++) {
+        if (preSendTicks[i] != sentTicks[i]) {
             std::cerr << "Both signals used different ticks!" << std::endl;
             return 3;
         }
 
-        if (0 != sentTicks[index] % cycleTimeMs) {
+        if (0 != sentTicks[i] % cycleTimeMs) {
             std::cerr << "Sent signal was sent out of interval!" << std::endl;
             return 4;
         }
     }
 
-    for (std::size_t index = initialTxCount; index < driver->txTrace.size(); index++) {
+    for (std::size_t i = initialTxCount; i < driver->txTrace.size(); i++) {
         const MercuryCAN::Driver::MockDriver::FrameEvent &event =
-            driver->txTrace[index];
+            driver->txTrace[i];
 
         if (identifier != event.identifier || 
             1 != event.payload.size() || 

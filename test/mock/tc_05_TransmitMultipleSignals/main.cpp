@@ -59,8 +59,8 @@ int main(int argc, char** argv) {
         return 3;
     }
 
-    for (std::size_t index = 0; index < expectedPayload.size(); index++) {
-        if (event.payload[index] != expectedPayload[index]) {
+    for (std::size_t i = 0; i < expectedPayload.size(); i++) {
+        if (event.payload[i] != expectedPayload[i]) {
             std::cerr << "Transmitted payload has incorrect data!" << std::endl;
             return 4;
         }

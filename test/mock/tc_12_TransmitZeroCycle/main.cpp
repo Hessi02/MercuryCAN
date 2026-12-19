@@ -21,14 +21,16 @@ static unsigned int sentCount = 0;
 
 void connectNotifications(MercuryCAN::Model::Runtime::CyclicFrame& frame) {
     SignalSlot::MetaObject::connect(
-        &frame, &MercuryCAN::Model::Runtime::Frame::preSend,
+        &frame, 
+        &MercuryCAN::Model::Runtime::Frame::preSend,
         +[](uint32_t) { 
             preSendCount++; 
         }
     );
 
     SignalSlot::MetaObject::connect(
-        &frame, &MercuryCAN::Model::Runtime::Frame::sent,
+        &frame, 
+        &MercuryCAN::Model::Runtime::Frame::sent,
         +[](uint32_t) { 
             sentCount++; 
         }
@@ -53,7 +55,7 @@ bool verifyNoTransmission(
 }
 
 void processThreeCycles(void) {
-    for (unsigned int cycle = 0; cycle < 3; cycle++)
+    for (unsigned int i = 0; i < 3; i++)
         MercuryCAN::Controller::Transmitter::processTransmitCycle();
 }
 

@@ -36,7 +36,8 @@ int main(int argc, char** argv) {
     );
 
     SignalSlot::MetaObject::connect(
-        &frame, &MercuryCAN::Model::Runtime::Frame::received,
+        &frame, 
+        &MercuryCAN::Model::Runtime::Frame::received,
         +[](uint32_t tickCountMs) {
             receivedCount++;
             receivedTick = tickCountMs;

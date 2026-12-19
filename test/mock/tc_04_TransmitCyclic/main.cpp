@@ -42,7 +42,7 @@ int main(int argc, char** argv) {
     
     tx.addCyclicFrame(frame);
 
-    for (std::size_t cycle = 0; cycle < expectedCycleCount; cycle++)
+    for (std::size_t i = 0; i < expectedCycleCount; i++)
         MercuryCAN::Controller::Transmitter::processTransmitCycle();
 
     if (driver->txTrace.size() - initialTxCount != 10) {

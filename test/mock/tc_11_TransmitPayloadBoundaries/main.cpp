@@ -45,11 +45,11 @@ bool verifyMaximumFrame(const MercuryCAN::Driver::MockDriver& driver) {
         return false;
     }
 
-    for (std::size_t index = 0; index < maximumEvent.payload.size(); index++) {
+    for (std::size_t i = 0; i < maximumEvent.payload.size(); i++) {
         const uint8_t expectedByte =
-            static_cast<uint8_t>(expectedPayload >> ((7 - index) * 8));
+            static_cast<uint8_t>(expectedPayload >> ((7 - i) * 8));
 
-        if (expectedByte != maximumEvent.payload[index]) {
+        if (expectedByte != maximumEvent.payload[i]) {
             std::cerr << "Maximum data has an incorrect byte!" << std::endl;
             return false;
         }
