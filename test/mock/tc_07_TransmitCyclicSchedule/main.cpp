@@ -3,16 +3,16 @@
  * \brief   Tests cyclic transmit intervals and message notifications.
  *
  * This testcase simulates the TX scheduler. It checks whether the transmitter
- * correctly inteprets the driver's system time and evaluates the message's 
+ * correctly inteprets the driver's system time and evaluates the message's
  * cycle time correctly.
- * 
+ *
  * \copyright Copyright (C) 2026 Luca Hesselbrock
  *
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#include <MercuryCAN/driver/mockDriver.hpp>
 #include <MercuryCAN/controller/transmitter.hpp>
+#include <MercuryCAN/driver/mockDriver.hpp>
 #include <MercuryCAN/model/runtime/cyclicFrame.hpp>
 
 #include <array>
@@ -25,9 +25,10 @@ static std::size_t preSendCount = 0;
 static std::size_t sentCount = 0;
 
 int main(int argc, char** argv) {
-    MercuryCAN::Driver::MockDriver* driver = static_cast<MercuryCAN::Driver::MockDriver*>(
-        MercuryCAN::Driver::DriverInterface::getInstance()
-    );
+    MercuryCAN::Driver::MockDriver* driver =
+        static_cast<MercuryCAN::Driver::MockDriver*>(
+            MercuryCAN::Driver::DriverInterface::getInstance()
+        );
 
     MercuryCAN::Controller::Transmitter tx;
     driver->stopTxTimer();
@@ -38,13 +39,12 @@ int main(int argc, char** argv) {
 
     MercuryCAN::Model::Runtime::CyclicFrame txFrame(
         identifier, 
-        cycleTimeMs, 
+        cycleTimeMs,
         &byteToTransmit
     );
 
     SignalSlot::MetaObject::connect(
-        &txFrame,
-        &MercuryCAN::Model::Runtime::Frame::preSend,
+        &txFrame, &MercuryCAN::Model::Runtime::Frame::preSend,
         +[](uint32_t tickCountMs) {
             if (preSendCount < preSendTicks.size())
                 preSendTicks[preSendCount] = tickCountMs;
@@ -54,8 +54,7 @@ int main(int argc, char** argv) {
     );
 
     SignalSlot::MetaObject::connect(
-        &txFrame,
-        &MercuryCAN::Model::Runtime::Frame::sent,
+        &txFrame, &MercuryCAN::Model::Runtime::Frame::sent,
         +[](uint32_t tickCountMs) {
             if (sentCount < sentTicks.size())
                 sentTicks[sentCount] = tickCountMs;
@@ -93,12 +92,13 @@ int main(int argc, char** argv) {
     }
 
     for (std::size_t index = initialTxCount; index < driver->txTrace.size(); index++) {
-        const MercuryCAN::Driver::MockDriver::FrameEvent& event = driver->txTrace[index];
+        const MercuryCAN::Driver::MockDriver::FrameEvent &event =
+            driver->txTrace[index];
 
-        if (identifier != event.identifier          ||
-            1 != event.payload.size()               ||
+        if (identifier != event.identifier || 
+            1 != event.payload.size() || 
             event.payload.front() != byteToTransmit
-        ) {    
+        ) {
             std::cerr << "Transmission contains incorrect data!" << std::endl;
             return 5;
         }
