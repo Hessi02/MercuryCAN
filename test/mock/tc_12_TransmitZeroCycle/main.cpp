@@ -2,7 +2,7 @@
  * \file    main.cpp (tc_12_TransmitZeroCycle)
  * \brief   Tests that a cyclic message with a zero interval is not sent.
  *
- * The transmitter is advanced through several cycles and must neither send the 
+ * The transmitter is advanced through several cycles and must neither send the
  * message nor emit its pre-send or sent notifications.
  *
  * \copyright Copyright (C) 2026 Luca Hesselbrock
@@ -10,8 +10,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#include <MercuryCAN/driver/mockDriver.hpp>
 #include <MercuryCAN/controller/transmitter.hpp>
+#include <MercuryCAN/driver/mockDriver.hpp>
 #include <MercuryCAN/model/runtime/cyclicFrame.hpp>
 
 #include <iostream>
@@ -21,24 +21,22 @@ static unsigned int sentCount = 0;
 
 void connectNotifications(MercuryCAN::Model::Runtime::CyclicFrame& frame) {
     SignalSlot::MetaObject::connect(
-        &frame,
-        &MercuryCAN::Model::Runtime::Frame::preSend,
-        +[](uint32_t) {
-            preSendCount++;
+        &frame, &MercuryCAN::Model::Runtime::Frame::preSend,
+        +[](uint32_t) { 
+            preSendCount++; 
         }
     );
 
     SignalSlot::MetaObject::connect(
-        &frame,
-        &MercuryCAN::Model::Runtime::Frame::sent,
-        +[](uint32_t) {
-            sentCount++;
+        &frame, &MercuryCAN::Model::Runtime::Frame::sent,
+        +[](uint32_t) { 
+            sentCount++; 
         }
     );
 }
 
 bool verifyNoTransmission(
-    const MercuryCAN::Driver::MockDriver& driver,
+    const MercuryCAN::Driver::MockDriver &driver,
     const std::size_t initialTxCount
 ) {
     if (initialTxCount != driver.txTrace.size()) {
@@ -54,15 +52,16 @@ bool verifyNoTransmission(
     return true;
 }
 
-void processThreeCycles() {
+void processThreeCycles(void) {
     for (unsigned int cycle = 0; cycle < 3; cycle++)
         MercuryCAN::Controller::Transmitter::processTransmitCycle();
 }
 
 int main(int argc, char** argv) {
-    MercuryCAN::Driver::MockDriver* driver = static_cast<MercuryCAN::Driver::MockDriver*>(
-        MercuryCAN::Driver::DriverInterface::getInstance()
-    );
+    MercuryCAN::Driver::MockDriver* driver =
+        static_cast<MercuryCAN::Driver::MockDriver*>(
+            MercuryCAN::Driver::DriverInterface::getInstance()
+        );
 
     MercuryCAN::Controller::Transmitter transmitter;
     driver->stopTxTimer();
@@ -72,7 +71,7 @@ int main(int argc, char** argv) {
 
     MercuryCAN::Model::Runtime::CyclicFrame frame(
         identifier, 
-        0, 
+        0,
         &byteToTransmit
     );
 

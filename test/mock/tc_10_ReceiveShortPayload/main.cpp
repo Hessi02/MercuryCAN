@@ -17,8 +17,8 @@
 #include <iostream>
 
 bool verifySignals(
-    const volatile uint8_t &firstSignal,
-    const volatile uint16_t &secondSignal
+    const volatile uint8_t& firstSignal,
+    const volatile uint16_t& secondSignal
 ) {
     constexpr uint8_t expectedFirstSignal = 0xa5;
     constexpr uint16_t expectedSecondSignal = 0x1234;
@@ -33,7 +33,7 @@ bool verifySignals(
     return true;
 }
 
-bool verifyRecordedPayload(const MercuryCAN::Driver::MockDriver &driver) {
+bool verifyRecordedPayload(const MercuryCAN::Driver::MockDriver& driver) {
     if (1 != driver.rxTrace.size() ||
         1 != driver.rxTrace.front().payload.size()
     ) {
@@ -44,9 +44,9 @@ bool verifyRecordedPayload(const MercuryCAN::Driver::MockDriver &driver) {
     return true;
 }
 
-int main(int argc, char **argv) {
-    MercuryCAN::Driver::MockDriver *driver =
-        static_cast<MercuryCAN::Driver::MockDriver *>(
+int main(int argc, char** argv) {
+    MercuryCAN::Driver::MockDriver* driver =
+        static_cast<MercuryCAN::Driver::MockDriver*>(
             MercuryCAN::Driver::DriverInterface::getInstance()
         );
 
