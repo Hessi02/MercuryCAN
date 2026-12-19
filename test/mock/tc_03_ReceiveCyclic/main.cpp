@@ -1,10 +1,10 @@
 /**
  * \file    main.cpp (tc_03_ReceiveCyclic)
- * \brief   Tests the Receiver's cyclic receive mechanism using mock driver. 
+ * \brief   Tests the Receiver's cyclic receive mechanism using mock driver.
  *
- * The test firstly initializes a typical CyclicFrame, a Receiver and get's the 
- * singleton MockDriver class. Then the injected RX message input is compared to 
- * the observed data output. If the message is received correctly, the test 
+ * The test firstly initializes a typical CyclicFrame, a Receiver and get's the
+ * singleton MockDriver class. Then the injected RX message input is compared to
+ * the observed data output. If the message is received correctly, the test
  * returns successful - output to stderr if not.
  *
  * \copyright Copyright (C) 2026 Luca Hesselbrock
@@ -12,23 +12,24 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#include <MercuryCAN/driver/mockDriver.hpp>
-#include <MercuryCAN/controller/transmitter.hpp>
 #include <MercuryCAN/controller/receiver.hpp>
+#include <MercuryCAN/controller/transmitter.hpp>
+#include <MercuryCAN/driver/mockDriver.hpp>
 #include <MercuryCAN/model/runtime/cyclicFrame.hpp>
 
 #include <iostream>
 
 int main(int argc, char** argv) {
-    MercuryCAN::Driver::MockDriver* driver = static_cast<MercuryCAN::Driver::MockDriver*>(
-        MercuryCAN::Driver::DriverInterface::getInstance()
-    );
+    MercuryCAN::Driver::MockDriver* driver =
+        static_cast<MercuryCAN::Driver::MockDriver*>(
+            MercuryCAN::Driver::DriverInterface::getInstance()
+        );
 
     constexpr uint16_t identifier = 0x123;
     volatile uint8_t byteToRecv = 0;
 
     MercuryCAN::Model::Runtime::CyclicFrame rxFrame(
-        identifier,
+        identifier, 
         10,
         &byteToRecv
     );
@@ -38,8 +39,8 @@ int main(int argc, char** argv) {
 
     for (uint8_t i = 0; i < 0xff; i++) {
         driver->injectRxFrame(
-            identifier,
-            &i,
+            identifier, 
+            &i, 
             sizeof(i)
         );
 
