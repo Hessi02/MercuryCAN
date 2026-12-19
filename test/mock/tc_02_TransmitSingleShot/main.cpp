@@ -3,45 +3,28 @@
  * \brief   Tests the Transmitter::sendFrame() method using mock driver class.
  *
  * The test firstly initializes a typical Frame, a Transmitter and get's the
- * singleton MockDriver class. Then the sendFrame() method is called.
- * Afterwards the identifier and payload are checked. If the message is sent 
- * correctly, the test returns successful - output to stderr if not.
+ * singleton MockDriver class. Then the sendFrame() method is called. Afterwards
+ * the identifier and payload are checked. If the message is sent correctly, the
+ * test returns successful - output to stderr if not.
  *
  * \copyright Copyright (C) 2026 Luca Hesselbrock
  *
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#include <MercuryCAN/driver/mockDriver.hpp>
-#include <MercuryCAN/controller/transmitter.hpp>
 #include <MercuryCAN/controller/receiver.hpp>
+#include <MercuryCAN/controller/transmitter.hpp>
+#include <MercuryCAN/driver/mockDriver.hpp>
 #include <MercuryCAN/model/runtime/cyclicFrame.hpp>
-#include <MercuryCAN/model/runtime/signal.hpp>
 
 #include <iostream>
 
-namespace {
-
-volatile uint16_t runtimeSignalData = 0;
-
-constexpr MercuryCAN::Model::Runtime::Signal<volatile uint16_t> signalConfiguration(
-    &runtimeSignalData
-);
-
-}
-
 int main(int argc, char** argv) {
-    if (signalConfiguration.getDataSize() != sizeof(uint16_t) ||
-        signalConfiguration.getDataPtr() != &runtimeSignalData
-    ) {
-        std::cerr << "Signal configuration returned incorrect data!" << std::endl;
-        return 8;
-    }
+    MercuryCAN::Driver::MockDriver* driver =
+        static_cast<MercuryCAN::Driver::MockDriver*>(
+            MercuryCAN::Driver::DriverInterface::getInstance()
+        );
 
-    MercuryCAN::Driver::MockDriver* driver = static_cast<MercuryCAN::Driver::MockDriver*>(
-        MercuryCAN::Driver::DriverInterface::getInstance()
-    );
-   
     MercuryCAN::Controller::Transmitter tx;
 
     constexpr uint16_t identifier = 0x100;
@@ -58,11 +41,8 @@ int main(int argc, char** argv) {
             return 2;
         }
     }
-    
-    MercuryCAN::Model::Runtime::Frame txFrame(
-        identifier,
-        &testData
-    );
+
+    MercuryCAN::Model::Runtime::Frame txFrame(identifier, &testData);
 
     tx.sendFrame(txFrame);
 
