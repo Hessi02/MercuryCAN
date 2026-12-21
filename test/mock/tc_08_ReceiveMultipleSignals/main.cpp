@@ -11,8 +11,9 @@
  */
 
 #include <MercuryCAN/controller/receiver.hpp>
-#include <MercuryCAN/driver/mockDriver.hpp>
 #include <MercuryCAN/model/runtime/cyclicFrame.hpp>
+
+#include "../../../src/driver/mock/driver.hpp"
 
 #include <iostream>
 

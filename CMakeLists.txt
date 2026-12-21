@@ -19,8 +19,8 @@ option(BUILD_MERCURYCAN_EXAMPLES "Build MercuryCAN examples" ${MERCURYCAN_EXAMPL
 add_library(
     MercuryCAN
     src/driver/driverInterface.cpp 
-    src/driver/avrDriver.cpp
-    src/driver/mockDriver.cpp
+    src/driver/at90can/driver.cpp
+    src/driver/mock/driver.cpp
     src/controller/transmitter.cpp 
     src/controller/receiver.cpp
 )

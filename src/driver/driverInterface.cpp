@@ -17,8 +17,8 @@
 
 #include <MercuryCAN/controller/receiver.hpp>
 
-#include <MercuryCAN/driver/mockDriver.hpp>
-#include <MercuryCAN/driver/avrDriver.hpp>
+#include "at90can/driver.hpp"
+#include "mock/driver.hpp"
 
 MercuryCAN::Driver::DriverInterface* MercuryCAN::Driver::DriverInterface::getInstance(void) {
     static CMAKE_DRIVER_NAME driver;   

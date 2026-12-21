@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#include <MercuryCAN/driver/mockDriver.hpp>
+ #include "../../../src/driver/mock/driver.hpp"
 
 #include <iostream>
 
