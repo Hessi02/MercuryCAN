@@ -17,7 +17,7 @@
 #ifndef __MERCURYCAN_DRIVER_AT90CAN_DRIVER_HPP__
 #define __MERCURYCAN_DRIVER_AT90CAN_DRIVER_HPP__
 
-#ifdef __AVR
+#ifdef __MERCURYCAN_USE_AT90CAN_DRIVER
 
 #include <MercuryCAN/driver/driverInterface.hpp>
 

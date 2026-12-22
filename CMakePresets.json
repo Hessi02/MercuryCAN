@@ -14,7 +14,21 @@
             "toolchainFile": "${sourceDir}/res/cmake/host-toolchain.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
+                "BUILD_MERCURYCAN_DRIVER": "mock",
                 "BUILD_MERCURYCAN_TESTS": "On",
+                "BUILD_MERCURYCAN_EXAMPLES": "Off"
+            }
+        },
+        {
+            "name": "posix",
+            "displayName": "Posix (GCC)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/bin/vcan",
+            "toolchainFile": "${sourceDir}/res/cmake/host-toolchain.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "BUILD_MERCURYCAN_DRIVER": "posix",
+                "BUILD_MERCURYCAN_TESTS": "Off",
                 "BUILD_MERCURYCAN_EXAMPLES": "Off"
             }
         },
@@ -26,6 +40,7 @@
             "toolchainFile": "${sourceDir}/res/cmake/avr-gcc-toolchain.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
+                "BUILD_MERCURYCAN_DRIVER": "avr",
                 "BUILD_MERCURYCAN_TESTS": "Off",
                 "BUILD_MERCURYCAN_EXAMPLES": "On",
                 "MCU": "at90can128"
@@ -36,6 +51,10 @@
         {
             "name": "mock",
             "configurePreset": "mock"
+        },
+        {
+            "name": "posix",
+            "configurePreset": "posix"
         },
         {
             "name": "avr",

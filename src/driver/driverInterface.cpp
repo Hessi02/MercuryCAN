@@ -19,6 +19,7 @@
 
 #include "at90can/driver.hpp"
 #include "mock/driver.hpp"
+#include "posix/driver.hpp"
 
 MercuryCAN::Driver::DriverInterface* MercuryCAN::Driver::DriverInterface::getInstance(void) {
     static CMAKE_DRIVER_NAME driver;   

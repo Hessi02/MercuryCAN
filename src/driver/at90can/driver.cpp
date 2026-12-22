@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#ifdef __AVR
+#ifdef __MERCURYCAN_USE_AT90CAN_DRIVER
 
 #include "driver.hpp"
 

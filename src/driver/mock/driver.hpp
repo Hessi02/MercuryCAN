@@ -17,11 +17,7 @@
 #ifndef __MERCURYCAN_DRIVER_MOCK_DRIVER_HPP__
 #define __MERCURYCAN_DRIVER_MOCK_DRIVER_HPP__
 
-#if defined(_WIN32)     || \
-    defined(_WIN64)     || \
-    defined(__linux__)  || \
-    defined(__unix__)   || \
-    defined(__APPLE__)
+#ifdef __MERCURYCAN_USE_MOCK_DRIVER
 
 #include <MercuryCAN/driver/driverInterface.hpp>
 
