@@ -16,12 +16,20 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    - name: Configure CMake
+    - name: Configure mock tests
       run: cmake --fresh --preset mock
 
-    - name: Build
+    - name: Build mock tests
       run: cmake --build --preset mock
 
-    - name: Test
+    - name: Test mock build
       run: ctest --preset mock
 
+    - name: Configure vcan tests
+      run: cmake --fresh --preset socketcan
+
+    - name: Build vcan tests
+      run: cmake --build --preset socketcan
+
+    - name: Test on virtual can
+      run: ctest --preset vcan

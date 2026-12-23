@@ -17,8 +17,6 @@
 #ifndef __MERCURYCAN_DRIVER_MOCK_DRIVER_HPP__
 #define __MERCURYCAN_DRIVER_MOCK_DRIVER_HPP__
 
-#ifdef __MERCURYCAN_USE_MOCK_DRIVER
-
 #include <MercuryCAN/driver/driverInterface.hpp>
 
 #include <atomic>
@@ -131,15 +129,6 @@ public:
         const uint8_t& length
     ) override final;
 
-    /** 
-     * \brief   Implements the driver's idle-sleep operation for tests. 
-     * 
-     * The mock does not model idle sleep. This method blocks indefinitely, so
-     * tests should not call it unless they specifically test the sleep call
-     * without expecting it to return.
-     */
-    virtual void enterIdleSleep(void) const override final;
-
     /**
      * \brief   No-op receive removal required by the driver interface.
      * 
@@ -206,7 +195,5 @@ private:
 };
 
 }
-
-#endif
 
 #endif //__MERCURYCAN_DRIVER_MOCK_DRIVER_HPP__

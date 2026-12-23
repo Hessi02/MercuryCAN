@@ -53,5 +53,5 @@ int main(void) {
     tx.addCyclicFrame(outputFrame);
     tx.addCyclicFrame(statusFrame);
 
-    driver->enterIdleSleep();
+	while (true);
 }

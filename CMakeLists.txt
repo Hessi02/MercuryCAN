@@ -27,107 +27,6 @@ add_library(MercuryCAN::MercuryCAN ALIAS MercuryCAN)
 
 target_compile_features(MercuryCAN PUBLIC cxx_std_23)
 
-message("[${BUILD_MERCURYCAN_DRIVER}] Starting custom setup for target." )
-
-if (BUILD_MERCURYCAN_DRIVER STREQUAL "avr")
-	message("[${BUILD_MERCURYCAN_DRIVER}] Configuring mock driver source for target." )
-	
-	target_compile_definitions(
-		MercuryCAN PUBLIC 
-		"-D__MERCURYCAN_USE_AT90CAN_DRIVER"
-	)
-
-	target_sources(
-		MercuryCAN PRIVATE
-		src/driver/at90can/driver.cpp
-	)
-
-    message("[${BUILD_MERCURYCAN_DRIVER}] Including avr-libstcpp to enable STL support." )
-    
-    set(
-        AVR_LIBSTDCPP_DIR 
-        ${CMAKE_CURRENT_SOURCE_DIR}/lib/avr-libstdcpp
-    )
-
-    set(
-        AVR_LIBSTDCPP_INCLUDE_DIR
-        "${AVR_LIBSTDCPP_DIR}/include"
-    )
-
-    file(
-        GLOB AVR_LIBSTDCPP_SOURCES
-        CONFIGURE_DEPENDS
-        "${AVR_LIBSTDCPP_DIR}/src/*.cc"
-    )
-
-    file(
-        GLOB AVR_LIBSTDCPP_RUNTIME_SOURCES
-        CONFIGURE_DEPENDS
-        "${AVR_LIBSTDCPP_DIR}/runtime/*.cpp"
-    )
-        
-    target_sources(
-        MercuryCAN PRIVATE
-        ${AVR_LIBSTDCPP_SOURCES}
-        ${AVR_LIBSTDCPP_RUNTIME_SOURCES}
-    )
-
-    target_include_directories(
-        MercuryCAN PUBLIC
-        "$<BUILD_INTERFACE:${AVR_LIBSTDCPP_INCLUDE_DIR}>"
-        "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
-    )
-    
-    target_compile_definitions(
-        MercuryCAN PRIVATE 
-        CMAKE_DRIVER_NAME=MercuryCAN::Driver::AvrDriver
-    )
-elseif (BUILD_MERCURYCAN_DRIVER STREQUAL "posix")
-	message("[${BUILD_MERCURYCAN_DRIVER}] Configuring mock driver source for target." )
-	
-	target_compile_definitions(
-		MercuryCAN PUBLIC 
-		"-D__MERCURYCAN_USE_POSIX_DRIVER"
-	)
-
-	target_sources(
-		MercuryCAN PRIVATE
-    	src/driver/posix/driver.cpp
-	)
-    
-	target_compile_definitions(
-        MercuryCAN PRIVATE 
-        CMAKE_DRIVER_NAME=MercuryCAN::Driver::PosixDriver
-    )
-
-elseif (BUILD_MERCURYCAN_DRIVER STREQUAL "mock")
-	message("[${BUILD_MERCURYCAN_DRIVER}] Linking Threads::Threads to target build." )
-    
-    find_package(Threads REQUIRED)
-    
-    target_compile_definitions(
-        MercuryCAN PRIVATE 
-        CMAKE_DRIVER_NAME=MercuryCAN::Driver::MockDriver
-    )
-
-    target_link_libraries(
-        MercuryCAN PUBLIC 
-        Threads::Threads
-    )
-	
-	message("[${BUILD_MERCURYCAN_DRIVER}] Configuring mock driver source for target." )
-	
-	target_compile_definitions(
-		MercuryCAN PUBLIC 
-		"-D__MERCURYCAN_USE_MOCK_DRIVER"
-	)
-
-	target_sources(
-		MercuryCAN PRIVATE
-    	src/driver/mock/driver.cpp
-	)
-endif()
-
 target_include_directories(
     MercuryCAN PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
@@ -173,6 +72,46 @@ install(
     ${CMAKE_CURRENT_BINARY_DIR}/MercuryCANConfigVersion.cmake
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/MercuryCAN
 )
+
+if (BUILD_MERCURYCAN_DRIVER STREQUAL "AT90CAN")
+    message("[${BUILD_MERCURYCAN_DRIVER}] Including avr-libstcpp to enable STL support." )
+    
+    set(
+        AVR_LIBSTDCPP_DIR 
+        ${CMAKE_CURRENT_SOURCE_DIR}/lib/avr-libstdcpp
+    )
+
+    set(
+        AVR_LIBSTDCPP_INCLUDE_DIR
+        "${AVR_LIBSTDCPP_DIR}/include"
+    )
+
+    file(
+        GLOB AVR_LIBSTDCPP_SOURCES
+        CONFIGURE_DEPENDS
+        "${AVR_LIBSTDCPP_DIR}/src/*.cc"
+    )
+
+    file(
+        GLOB AVR_LIBSTDCPP_RUNTIME_SOURCES
+        CONFIGURE_DEPENDS
+        "${AVR_LIBSTDCPP_DIR}/runtime/*.cpp"
+    )
+        
+    target_sources(
+        MercuryCAN PRIVATE
+        ${AVR_LIBSTDCPP_SOURCES}
+        ${AVR_LIBSTDCPP_RUNTIME_SOURCES}
+    )
+
+    target_include_directories(
+        MercuryCAN PUBLIC
+        "$<BUILD_INTERFACE:${AVR_LIBSTDCPP_INCLUDE_DIR}>"
+        "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
+    )
+endif()
+
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/src/driver)
 
 if(BUILD_MERCURYCAN_TESTS)
     include(CTest)

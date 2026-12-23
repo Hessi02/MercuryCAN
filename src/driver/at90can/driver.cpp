@@ -14,8 +14,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#ifdef __MERCURYCAN_USE_AT90CAN_DRIVER
-
 #include "driver.hpp"
 
 #include <MercuryCAN/controller/receiver.hpp>
@@ -25,7 +23,7 @@
 #include <avr/io.h>
 #include <avr/sleep.h>
 
-void MercuryCAN::Driver::AvrDriver::transmit(
+void MercuryCAN::Driver::At90CanDriver::transmit(
     const uint16_t& identifier,
     const uint8_t* data,
     const std::size_t& payloadLength
@@ -43,7 +41,7 @@ void MercuryCAN::Driver::AvrDriver::transmit(
     completeTransmission(messageObject);
 }
 
-void MercuryCAN::Driver::AvrDriver::addRxFrame(
+void MercuryCAN::Driver::At90CanDriver::addRxFrame(
     const uint16_t& identifier, 
     const uint8_t& length
 ) {
@@ -69,18 +67,7 @@ void MercuryCAN::Driver::AvrDriver::addRxFrame(
         CANIE1 |= (1 << (messageObject - 8));
 }
 
-__attribute__((noreturn))
-void MercuryCAN::Driver::AvrDriver::enterIdleSleep(void) const {
-    set_sleep_mode(SLEEP_MODE_IDLE);
-
-    while (true) {
-        sleep_enable();
-        sleep_cpu();
-        sleep_disable();
-    }
-}
-
-void MercuryCAN::Driver::AvrDriver::removeRxFrame(
+void MercuryCAN::Driver::At90CanDriver::removeRxFrame(
     const uint16_t& identifier
 ) {
     for (uint8_t index = 0; index < _messageObjectCount; index++) {
@@ -101,7 +88,7 @@ void MercuryCAN::Driver::AvrDriver::removeRxFrame(
     }
 }
 
-void MercuryCAN::Driver::AvrDriver::configureTransmitMessage(
+void MercuryCAN::Driver::At90CanDriver::configureTransmitMessage(
     const uint8_t& messageObject,
     const uint16_t& identifier
 ) const {
@@ -114,7 +101,7 @@ void MercuryCAN::Driver::AvrDriver::configureTransmitMessage(
     CANIDM4 = 0x00;
 }
 
-void MercuryCAN::Driver::AvrDriver::transmitPayload(
+void MercuryCAN::Driver::At90CanDriver::transmitPayload(
     const uint8_t* data, 
     const std::size_t& payloadLength
 ) const {
@@ -124,7 +111,7 @@ void MercuryCAN::Driver::AvrDriver::transmitPayload(
     CANCDMOB = (1 << CONMOB0) | (payloadLength & 0x0f);
 }
 
-void MercuryCAN::Driver::AvrDriver::completeTransmission(
+void MercuryCAN::Driver::At90CanDriver::completeTransmission(
     const uint8_t& messageObject
 ) {
     while (!(CANSTMOB & (1 << TXOK)))
@@ -135,7 +122,7 @@ void MercuryCAN::Driver::AvrDriver::completeTransmission(
     freeMessageObject(messageObject);
 }
 
-void MercuryCAN::Driver::AvrDriver::initHardware(void) const {
+void MercuryCAN::Driver::At90CanDriver::initHardware(void) const {
     CANGCON = (1 << SWRES);
     CANGCON = (1 << ENASTB);
 
@@ -155,14 +142,14 @@ void MercuryCAN::Driver::AvrDriver::initHardware(void) const {
     sei();
 }
 
-void MercuryCAN::Driver::AvrDriver::activateTxTimer(void) {
+void MercuryCAN::Driver::At90CanDriver::activateTxTimer(void) {
     TCCR0A = (1 << WGM01) | (1 << CS01) | (1 << CS00);
     OCR0A = 249;
     TIMSK0 = (1 << OCIE0A);
     sei();
 }
 
-uint8_t MercuryCAN::Driver::AvrDriver::reserveMessageObject(void) {
+uint8_t MercuryCAN::Driver::At90CanDriver::reserveMessageObject(void) {
     for (uint8_t i = 0; i < _messageObjectCount; i++) {
         if (0 == (_usedMessageObjectMask & (1 << i))) {
             _usedMessageObjectMask |= (1 << i);
@@ -173,14 +160,14 @@ uint8_t MercuryCAN::Driver::AvrDriver::reserveMessageObject(void) {
     return _messageObjectCount;
 }
 
-void MercuryCAN::Driver::AvrDriver::freeMessageObject(const uint8_t& index) {
+void MercuryCAN::Driver::At90CanDriver::freeMessageObject(const uint8_t& index) {
     if (_messageObjectCount <= index)
         return;
 
     _usedMessageObjectMask &= ~(1 << index);
 }
 
-void MercuryCAN::Driver::AvrDriver::resetMessageObjects(void) const {
+void MercuryCAN::Driver::At90CanDriver::resetMessageObjects(void) const {
     for (uint8_t index = 0; index < _messageObjectCount; index++) {
         CANPAGE = (index << 4);
         CANCDMOB = 0;
@@ -198,7 +185,7 @@ void MercuryCAN::Driver::AvrDriver::resetMessageObjects(void) const {
     }
 }
 
-MercuryCAN::Driver::AvrDriver::AvrDriver(void) {
+MercuryCAN::Driver::At90CanDriver::At90CanDriver(void) {
     initHardware();
 }
 
@@ -240,5 +227,3 @@ ISR(TIMER0_COMP_vect) {
     MercuryCAN::Controller::Transmitter::processTransmitCycle();
     emit driver->postTick(driver->getTickCountMs());
 }
-
-#endif

@@ -17,8 +17,6 @@
 #ifndef __MERCURYCAN_DRIVER_AT90CAN_DRIVER_HPP__
 #define __MERCURYCAN_DRIVER_AT90CAN_DRIVER_HPP__
 
-#ifdef __MERCURYCAN_USE_AT90CAN_DRIVER
-
 #include <MercuryCAN/driver/driverInterface.hpp>
 
 #include <cstdlib>
@@ -45,7 +43,7 @@ namespace MercuryCAN::Driver
  * 
  * \warning The Timer0 can't be used for other purposes in user code anymore!
  */
-class AvrDriver : public DriverInterface
+class At90CanDriver : public DriverInterface
 {
 public:
     friend DriverInterface;
@@ -85,18 +83,6 @@ public:
         const uint16_t& identifier, 
         const uint8_t& length
     ) override final;
-
-    /**
-     * \brief   Repeatedly enters AVR idle sleep mode.
-     *
-     * The CPU sleeps between interrupts and resumes to return to sleep again.
-     * This method does not return. Although this is the weakest sleep mode, the 
-     * CPU is stopped and the power consumption is reduced. Any deeper modes 
-     * would disable the CAN controller and its interrupts. For a deeper sleep
-     * an interrupt pin could be connected to a CAN transceiver's wakeup output, 
-     * which is not implemented here.
-     */
-    virtual void enterIdleSleep(void) const override final;
 
     /**
      * \brief   Releases receive message objects matching a CAN identifier.
@@ -229,7 +215,7 @@ private:
      * zero. The driver instance is not constructed directly by callers, and the
      * constructor should not be called again after the instance is created.
      */
-    AvrDriver(void);
+    At90CanDriver(void);
 
     /**
      * \brief   Number of message objects available in the AVR CAN controller.
@@ -243,7 +229,5 @@ private:
 };
 
 }
-
-#endif
 
 #endif  //__MERCURYCAN_DRIVER_AT90CAN_DRIVER_HPP__

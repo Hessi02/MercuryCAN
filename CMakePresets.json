@@ -8,42 +8,41 @@
     "configurePresets": [
         {
             "name": "mock",
-            "displayName": "Mock (GCC)",
+            "displayName": "Mock Configuration",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/bin/mock",
-            "toolchainFile": "${sourceDir}/res/cmake/host-toolchain.cmake",
+            "toolchainFile": "${sourceDir}/res/cmake/mock-toolchain.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
-                "BUILD_MERCURYCAN_DRIVER": "mock",
+                "BUILD_MERCURYCAN_DRIVER": "Mock",
                 "BUILD_MERCURYCAN_TESTS": "On",
                 "BUILD_MERCURYCAN_EXAMPLES": "Off"
             }
         },
         {
-            "name": "posix",
-            "displayName": "Posix (GCC)",
+            "name": "socketcan",
+            "displayName": "SocketCAN",
             "generator": "Ninja",
-            "binaryDir": "${sourceDir}/bin/vcan",
-            "toolchainFile": "${sourceDir}/res/cmake/host-toolchain.cmake",
+            "binaryDir": "${sourceDir}/bin/socketcan",
+            "toolchainFile": "${sourceDir}/res/cmake/socketcan-toolchain.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
-                "BUILD_MERCURYCAN_DRIVER": "posix",
-                "BUILD_MERCURYCAN_TESTS": "Off",
+                "BUILD_MERCURYCAN_DRIVER": "SocketCAN",
+                "BUILD_MERCURYCAN_TESTS": "On",
                 "BUILD_MERCURYCAN_EXAMPLES": "Off"
             }
         },
         {
-            "name": "avr",
-            "displayName": "Release (AVR-GCC)",
+            "name": "at90can",
+            "displayName": "AT90CAN",
             "generator": "Ninja",
-            "binaryDir": "${sourceDir}/bin/avr",
-            "toolchainFile": "${sourceDir}/res/cmake/avr-gcc-toolchain.cmake",
+            "binaryDir": "${sourceDir}/bin/at90can",
+            "toolchainFile": "${sourceDir}/res/cmake/at90can-toolchain.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
-                "BUILD_MERCURYCAN_DRIVER": "avr",
+                "BUILD_MERCURYCAN_DRIVER": "AT90CAN",
                 "BUILD_MERCURYCAN_TESTS": "Off",
-                "BUILD_MERCURYCAN_EXAMPLES": "On",
-                "MCU": "at90can128"
+                "BUILD_MERCURYCAN_EXAMPLES": "On"
             }
         }
     ],
@@ -53,18 +52,25 @@
             "configurePreset": "mock"
         },
         {
-            "name": "posix",
-            "configurePreset": "posix"
+            "name": "socketcan",
+            "configurePreset": "socketcan"
         },
         {
-            "name": "avr",
-            "configurePreset": "avr"
+            "name": "at90can",
+            "configurePreset": "at90can"
         }
     ],
     "testPresets": [
         {
             "name": "mock",
             "configurePreset": "mock",
+            "output": {
+                "outputOnFailure": true
+            }
+        },
+        {
+            "name": "vcan",
+            "configurePreset": "socketcan",
             "output": {
                 "outputOnFailure": true
             }

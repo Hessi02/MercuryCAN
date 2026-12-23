@@ -17,12 +17,25 @@
 
 #include <MercuryCAN/controller/receiver.hpp>
 
+#if defined(__MERCURYCAN_USE_AT90CAN_DRIVER)
+
 #include "at90can/driver.hpp"
+
+#elif defined(__MERCURYCAN_USE_SOCKETCAN_DRIVER)
+
+#include "socketcan/driver.hpp"
+
+#elif defined(__MERCURYCAN_USE_MOCK_DRIVER)
+
 #include "mock/driver.hpp"
-#include "posix/driver.hpp"
+
+#endif
+
+
+class CMAKE_DRIVER_CLASS;
 
 MercuryCAN::Driver::DriverInterface* MercuryCAN::Driver::DriverInterface::getInstance(void) {
-    static CMAKE_DRIVER_NAME driver;   
+    static __MERCURYCAN_DRIVER_CLASS driver;   
     return &driver;
 }
 

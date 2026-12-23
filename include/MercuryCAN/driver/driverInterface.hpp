@@ -116,17 +116,6 @@ public:
     ) = 0;
 
     /**
-     * \brief   Places the system in the driver's idle sleep mode.
-     *
-     * The concrete driver determines the sleep behavior and the events that can 
-     * wake the system. Because the sleep states are hardware-specific, the 
-     * driver implementation must ensure that the system can be woken up by the 
-     * CAN controller or other relevant events. No other expectations can be
-     * made about the system's state at this point.
-     */
-    virtual void enterIdleSleep(void) const = 0;
-
-    /**
      * \brief   Stops reception for the specified CAN identifier.
      *
      * After removal, the driver no longer keeps the receive configuration for

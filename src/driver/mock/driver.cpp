@@ -14,8 +14,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#ifdef __MERCURYCAN_USE_MOCK_DRIVER
-
 #include "driver.hpp"
 
 #include <MercuryCAN/controller/receiver.hpp>
@@ -55,11 +53,6 @@ void MercuryCAN::Driver::MockDriver::addRxFrame(
     const uint8_t& length
 ) {
 
-}
-
-__attribute__((noreturn))
-void MercuryCAN::Driver::MockDriver::enterIdleSleep(void) const {
-    while (true); 
 }
 
 void MercuryCAN::Driver::MockDriver::removeRxFrame(
@@ -125,5 +118,3 @@ void MercuryCAN::Driver::MockDriver::injectRxFrame(
 ) {
     forwardReceiveFrame(identifier, data, payloadLength);
 }
-
-#endif
