@@ -115,6 +115,8 @@ project(MyApplication LANGUAGES CXX)
 
 include(FetchContent)
 
+set(BUILD_MERCURYCAN_DRIVER AT90CAN)
+
 FetchContent_Declare(
     MercuryCAN
     GIT_REPOSITORY https://github.com/Hessi02/MercuryCAN.git
