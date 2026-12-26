@@ -73,9 +73,7 @@ install(
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/MercuryCAN
 )
 
-if (BUILD_MERCURYCAN_DRIVER STREQUAL "AT90CAN")
-    message("[${BUILD_MERCURYCAN_DRIVER}] Including avr-libstcpp to enable STL support." )
-    
+if (CMAKE_SYSTEM_PROCESSOR STREQUAL "avr")
     set(
         AVR_LIBSTDCPP_DIR 
         ${CMAKE_CURRENT_SOURCE_DIR}/lib/avr-libstdcpp
