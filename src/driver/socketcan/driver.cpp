@@ -64,7 +64,7 @@ void MercuryCAN::Driver::SocketCanDriver::activateTxTimer(void) {
                 emit driver->preTick(driver->getTickCountMs());
 
                 nextCycle += std::chrono::milliseconds(1);
-                std::this_thread::sleep_until(std::chrono::steady_clock::now());
+                std::this_thread::sleep_until(nextCycle);
 
                 MercuryCAN::Controller::Transmitter::processTransmitCycle();
 
@@ -83,17 +83,18 @@ MercuryCAN::Driver::SocketCanDriver::SocketCanDriver(void) {
 	if (!createSocket())
 		return;
 
-	const std::string interfaceName = "vcan0";
+
 	int interfaceIndex = -1;
+    const std::string& interface = __MERCURYCAN_SOCKETCAN_INTERFACE;
 	
-	if(!lookupInterface(interfaceName, interfaceIndex))
+	if(!lookupInterface(interface, interfaceIndex))
 	   return;	
 
 	if(!bindSocket(_socketHandle, interfaceIndex))
 	   return;
 
 	std::cout << "Socket " << _socketHandle << " was bound to " 
-			  << interfaceName << " (" << interfaceIndex << ")." << std::endl;	
+			  << interface << " (" << interfaceIndex << ")." << std::endl;	
 }
 
 

@@ -27,9 +27,10 @@
             "toolchainFile": "${sourceDir}/res/cmake/socketcan-toolchain.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
-                "BUILD_MERCURYCAN_DRIVER": "SocketCAN",
+                "BUILD_MERCURYCAN_DRIVER": "SocketCAN", 
                 "BUILD_MERCURYCAN_TESTS": "Off",
-                "BUILD_MERCURYCAN_EXAMPLES": "On"
+                "BUILD_MERCURYCAN_EXAMPLES": "On",
+                "MERCURYCAN_SOCKETCAN_INTERFACE": "vcan0" 
             }
         },
         {

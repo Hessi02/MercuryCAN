@@ -119,3 +119,12 @@ endif()
 if(BUILD_MERCURYCAN_EXAMPLES)
     add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/example)
 endif()
+
+
+if (DEFINED MERCURYCAN_SOCKETCAN_INTERFACE)
+    target_compile_definitions(
+            MercuryCAN PRIVATE
+        __MERCURYCAN_SOCKETCAN_INTERFACE=\"${MERCURYCAN_SOCKETCAN_INTERFACE}\"
+    )
+endif()
+

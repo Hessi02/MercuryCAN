@@ -4,7 +4,6 @@ static volatile double target = 0.0;
 static volatile double output = 0.0;
 
 static volatile unsigned char aliveCounter = 0;
-static volatile unsigned char systemActive = 0;
 
 int main(void) {
     MercuryCAN::Controller::Receiver rx;
@@ -25,7 +24,6 @@ int main(void) {
     MercuryCAN::Model::Runtime::CyclicFrame statusFrame(
         0x03,
         100,
-        &systemActive,
         &aliveCounter
     );
 
@@ -33,7 +31,6 @@ int main(void) {
         &statusFrame,
         &MercuryCAN::Model::Runtime::CyclicFrame::sent,
         +[](uint32_t) {
-            systemActive = 1;
             aliveCounter += 1;               
         }
     );
