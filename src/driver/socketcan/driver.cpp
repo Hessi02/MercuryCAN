@@ -83,7 +83,6 @@ MercuryCAN::Driver::SocketCanDriver::SocketCanDriver(void) {
 	if (!createSocket())
 		return;
 
-
 	int interfaceIndex = -1;
     const std::string& interface = __MERCURYCAN_SOCKETCAN_INTERFACE;
 	
@@ -96,7 +95,6 @@ MercuryCAN::Driver::SocketCanDriver::SocketCanDriver(void) {
 	std::cout << "Socket " << _socketHandle << " was bound to " 
 			  << interface << " (" << interfaceIndex << ")." << std::endl;	
 }
-
 
 bool MercuryCAN::Driver::SocketCanDriver::createSocket(void) {
 	_socketHandle = socket(PF_CAN, SOCK_RAW, CAN_RAW);
