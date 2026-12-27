@@ -51,10 +51,7 @@ private:
 		int& index
 	);
 
-	bool bindSocket(
-		const int& socketHandle,
-		const int& interfaceIndex
-	);
+	bool bindSocket(const int& interfaceIndex);
 
 	bool applyReceiveFilters(void);
 	

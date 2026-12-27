@@ -22,7 +22,7 @@ void MercuryCAN::Driver::SocketCanDriver::transmit(
     const uint8_t* data,
     const std::size_t& payloadLength
 ) {
-    std::assert(
+    assert(
         (0 <= _socketHandle) && 
         "Transmit error: No valid socket exists"
     );
@@ -41,7 +41,7 @@ void MercuryCAN::Driver::SocketCanDriver::transmit(
             sizeof(frameToSend)
         );
 
-    std::assert(
+    assert(
         (sizeof(frameToSend) == written) &&
         "Transmit error: Frame was not sent completely"
     );
@@ -51,7 +51,7 @@ void MercuryCAN::Driver::SocketCanDriver::addRxFrame(
     const uint16_t& identifier, 
     const uint8_t& length
 ) {
-    std::assert(
+    assert(
         (0 <= _socketHandle) &&
         "Receive filter error: No valid socket exists"
     );
@@ -63,7 +63,7 @@ void MercuryCAN::Driver::SocketCanDriver::addRxFrame(
 
     _rxFrames[identifier] = length;
    
-    std::assert(
+    assert(
         applyReceiveFilters() &&
         "Receive filter error: Unable to apply filter."
     );
@@ -79,7 +79,7 @@ void MercuryCAN::Driver::SocketCanDriver::removeRxFrame(
    
     _rxFrames.erase(identifier);
 
-    std::assert(
+    assert(
         applyReceiveFilters() &&
         "Receive filter error: Unable to apply filter"
     );
@@ -127,11 +127,10 @@ MercuryCAN::Driver::SocketCanDriver::SocketCanDriver(void) {
 	if(!lookupInterface(interface, interfaceIndex))
 	   return;	
 
-	if(!bindSocket(_socketHandle, interfaceIndex))
+	if(!bindSocket(interfaceIndex))
 	   return;
 
-	std::cout << "Socket " << _socketHandle << " was bound to " 
-			  << interface << " (" << interfaceIndex << ")." << std::endl;
+	std::cout << "Socket was bound to " << interface << std::endl;
 
     applyReceiveFilters();
     _rxThreadRunning.store(true);
@@ -196,7 +195,7 @@ bool MercuryCAN::Driver::SocketCanDriver::lookupInterface(
 
 bool MercuryCAN::Driver::SocketCanDriver::bindSocket(
 	const int& interfaceIndex
-) const {
+) {
 	sockaddr_can address {};
 	address.can_family = AF_CAN;
   	address.can_ifindex = interfaceIndex;
@@ -212,7 +211,7 @@ bool MercuryCAN::Driver::SocketCanDriver::bindSocket(
 		return true;
 
 	std::cerr << "Binding socket failed: " << std::strerror(errno) << std::endl;
-	close(socketHandle);
+	close(_socketHandle);
     _socketHandle = -1;
 
 	return false;
@@ -232,18 +231,18 @@ bool MercuryCAN::Driver::SocketCanDriver::applyReceiveFilters(void) {
     }
 
     const uint16_t frameCount = filters.size();
-    const std::size_t filterSize = sizeof(can_filter) 
+    const std::size_t filterSize = sizeof(can_filter); 
     const socklen_t filtersLength = static_cast<socklen_t>(frameCount * filterSize);
 
     const bool hasEmptyFilter = filters.empty();
-    const void* data = hasEmptyFilter & nullptr : static_cast<void*>(filters.data());
+    const void* data = hasEmptyFilter ? nullptr : static_cast<void*>(filters.data());
 
     const bool result =
         0 == setsockopt(
             _socketHandle, 
             SOL_CAN_RAW,
             CAN_RAW_FILTER,
-            filtersData,
+            data,
             filtersLength
         );
 
@@ -264,7 +263,7 @@ void MercuryCAN::Driver::SocketCanDriver::receiveFrames(void) {
             if (wasSystemCallInterrupted)
                 continue;
 
-            std::assert(
+            assert(
                 false &&
                 "Receive poll failed: Timed out while waiting for polling"
             );
@@ -275,14 +274,14 @@ void MercuryCAN::Driver::SocketCanDriver::receiveFrames(void) {
 
         const bool hasErrorState = 0 != descriptor.revents & POLLERR;
         const bool peerHasClosed = 0 != descriptor.revents & POLLHUP;
-        const bool isInvalid = 0 != descriptor & POLLNVAL;
+        const bool isInvalid = 0 != descriptor.revents & POLLNVAL;
 
-        std::assert(
+        assert(
             !(hasErrorState || peerHasClosed || isInvalid) &&
             "Receive poll failed: Receive socket reported an error"
         );
 
-        const bool hasNewData = 0 != descriptor & POLLIN;
+        const bool hasNewData = 0 != descriptor.revents & POLLIN;
 
         if (!hasNewData)
             continue;
@@ -304,7 +303,7 @@ void MercuryCAN::Driver::SocketCanDriver::receiveFrames(void) {
             if (systemCallInterrupted || ressourceUnavailable || wouldBlock)
                 continue;
 
-            std::assert(
+            assert(
                 false &&
                 "Receive poll failed: Receiving frame failed"
             );
