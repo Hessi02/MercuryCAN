@@ -3,6 +3,9 @@
 
 #include <MercuryCAN/driver/driverInterface.hpp>
 
+#include <string>
+#include <thread>
+
 namespace MercuryCAN::Controller 
 {
 
@@ -35,6 +38,21 @@ public:
 
 private:
     SocketCanDriver(void);
+
+	bool createSocket(void);
+		
+	bool lookupInterface(
+		const std::string& interface, 
+		int& index
+	) const;
+
+	bool bindSocket(
+		const int& socketHandle,
+		const int& interfaceIndex
+	) const;
+
+	int _socketHandle = -1;
+    std::thread _txTimerThread;
 };
 
 }

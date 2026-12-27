@@ -28,8 +28,8 @@
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
                 "BUILD_MERCURYCAN_DRIVER": "SocketCAN",
-                "BUILD_MERCURYCAN_TESTS": "On",
-                "BUILD_MERCURYCAN_EXAMPLES": "Off"
+                "BUILD_MERCURYCAN_TESTS": "Off",
+                "BUILD_MERCURYCAN_EXAMPLES": "On"
             }
         },
         {

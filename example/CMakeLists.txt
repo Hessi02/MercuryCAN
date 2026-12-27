@@ -1,10 +1,25 @@
+if (BUILD_MERCURYCAN_DRIVER STREQUAL "AT90CAN")
+
 add_executable(
-    ltiSystem.elf 
-    ${CMAKE_CURRENT_SOURCE_DIR}/ltiSystem/main.cpp 
-    ${CMAKE_CURRENT_SOURCE_DIR}/ltiSystem/system.cpp
+    at90can128_example.elf 
+    ${CMAKE_CURRENT_SOURCE_DIR}/at90can128/main.cpp 
 )
 
 target_link_libraries(
-    ltiSystem.elf PRIVATE 
+    at90can128_example.elf PRIVATE 
     MercuryCAN
 )
+
+elseif(BUILD_MERCURYCAN_DRIVER STREQUAL "SocketCAN")
+
+add_executable(
+    socketcan_example
+    ${CMAKE_CURRENT_SOURCE_DIR}/socketcan/main.cpp 
+)
+
+target_link_libraries(
+    socketcan_example PRIVATE 
+    MercuryCAN
+)
+
+endif()
