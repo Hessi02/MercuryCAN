@@ -3,6 +3,9 @@
 
 #include <MercuryCAN/driver/driverInterface.hpp>
 
+#include <atomic>
+#include <map>
+#include <mutex>
 #include <string>
 #include <thread>
 
@@ -20,6 +23,8 @@ class SocketCanDriver : public DriverInterface
 {
 public:
     friend DriverInterface;
+
+    ~SocketCanDriver();
     
     virtual void transmit(
         const uint16_t& identifier,
@@ -44,15 +49,26 @@ private:
 	bool lookupInterface(
 		const std::string& interface, 
 		int& index
-	) const;
+	);
 
 	bool bindSocket(
 		const int& socketHandle,
 		const int& interfaceIndex
-	) const;
+	);
+
+	bool applyReceiveFilters(void);
+	
+	void receiveFrames(void);
 
 	int _socketHandle = -1;
-    std::thread _txTimerThread;
+	std::map<uint16_t, uint8_t> _rxFrames;
+	std::mutex _rxFramesMutex;
+	
+	std::thread _rxThread;
+    std::thread _txThread;
+
+	std::atomic<bool> _rxThreadRunning = false;
+	std::atomic<bool> _txTimerRunning = false;
 };
 
 }
