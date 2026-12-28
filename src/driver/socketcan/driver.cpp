@@ -3,7 +3,6 @@
 #include <MercuryCAN/controller/receiver.hpp>
 #include <MercuryCAN/controller/transmitter.hpp>
 
-#include <cassert>
 #include <cerrno>
 #include <cstring>
 #include <iostream>
@@ -22,10 +21,8 @@ void MercuryCAN::Driver::SocketCanDriver::transmit(
     const uint8_t* data,
     const std::size_t& payloadLength
 ) {
-    assert(
-        (0 <= _socketHandle) && 
-        "Transmit error: No valid socket exists"
-    );
+    if (0 > _socketHandle)
+        return;    
 
 	can_frame frameToSend {};
 	frameToSend.can_id = identifier;
@@ -40,21 +37,14 @@ void MercuryCAN::Driver::SocketCanDriver::transmit(
             &frameToSend, 
             sizeof(frameToSend)
         );
-
-    assert(
-        (sizeof(frameToSend) == written) &&
-        "Transmit error: Frame was not sent completely"
-    );
 }
 
 void MercuryCAN::Driver::SocketCanDriver::addRxFrame(
     const uint16_t& identifier, 
     const uint8_t& length
 ) {
-    assert(
-        (0 <= _socketHandle) &&
-        "Receive filter error: No valid socket exists"
-    );
+    if (0 > _socketHandle)
+        return;    
 
     const bool alreadyAdded = _rxFrames.contains(identifier);
 
@@ -63,10 +53,7 @@ void MercuryCAN::Driver::SocketCanDriver::addRxFrame(
 
     _rxFrames[identifier] = length;
    
-    assert(
-        applyReceiveFilters() &&
-        "Receive filter error: Unable to apply filter."
-    );
+    applyReceiveFilters(); 
 }
 
 void MercuryCAN::Driver::SocketCanDriver::removeRxFrame(
@@ -79,10 +66,7 @@ void MercuryCAN::Driver::SocketCanDriver::removeRxFrame(
    
     _rxFrames.erase(identifier);
 
-    assert(
-        applyReceiveFilters() &&
-        "Receive filter error: Unable to apply filter"
-    );
+    applyReceiveFilters(); 
 }
 
 void MercuryCAN::Driver::SocketCanDriver::activateTxTimer(void) {
@@ -262,11 +246,6 @@ void MercuryCAN::Driver::SocketCanDriver::receiveFrames(void) {
 
             if (wasSystemCallInterrupted)
                 continue;
-
-            assert(
-                false &&
-                "Receive poll failed: Timed out while waiting for polling"
-            );
         }
 
         if (0 == ready)
@@ -276,10 +255,8 @@ void MercuryCAN::Driver::SocketCanDriver::receiveFrames(void) {
         const bool peerHasClosed = 0 != descriptor.revents & POLLHUP;
         const bool isInvalid = 0 != descriptor.revents & POLLNVAL;
 
-        assert(
-            !(hasErrorState || peerHasClosed || isInvalid) &&
-            "Receive poll failed: Receive socket reported an error"
-        );
+        if (!hasErrorState || peerHasClosed || isInvalid)
+            break;
 
         const bool hasNewData = 0 != descriptor.revents & POLLIN;
 
@@ -302,11 +279,6 @@ void MercuryCAN::Driver::SocketCanDriver::receiveFrames(void) {
             
             if (systemCallInterrupted || ressourceUnavailable || wouldBlock)
                 continue;
-
-            assert(
-                false &&
-                "Receive poll failed: Receiving frame failed"
-            );
         }
 
         if (sizeof(receivedFrame) != bytesRead)
