@@ -255,7 +255,7 @@ void MercuryCAN::Driver::SocketCanDriver::receiveFrames(void) {
         const bool peerHasClosed = 0 != descriptor.revents & POLLHUP;
         const bool isInvalid = 0 != descriptor.revents & POLLNVAL;
 
-        if (!hasErrorState || peerHasClosed || isInvalid)
+        if (hasErrorState || peerHasClosed || isInvalid)
             break;
 
         const bool hasNewData = 0 != descriptor.revents & POLLIN;
@@ -303,4 +303,6 @@ void MercuryCAN::Driver::SocketCanDriver::receiveFrames(void) {
             receivedFrame.can_dlc
         );
     }
+
+    std::cerr << "Listing for RX on can aborted." << std::endl;
 }

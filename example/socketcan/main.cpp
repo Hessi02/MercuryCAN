@@ -1,9 +1,6 @@
 #include <MercuryCAN.hpp>
 
-static volatile double target = 0.0;
-static volatile double output = 0.0;
-
-static volatile unsigned char aliveCounter = 0;
+static volatile uint32_t value = 1;
 
 int main(void) {
     MercuryCAN::Controller::Receiver rx;
@@ -11,33 +8,18 @@ int main(void) {
 
     MercuryCAN::Model::Runtime::CyclicFrame inputFrame(
         0x01,
-        1,
-        &target
+        100,
+        &value
     );    
 
     MercuryCAN::Model::Runtime::CyclicFrame outputFrame(
         0x02,
-        1,
-        &output
-    );
-
-    MercuryCAN::Model::Runtime::CyclicFrame statusFrame(
-        0x03,
         100,
-        &aliveCounter
-    );
-
-    SignalSlot::MetaObject::connect(
-        &statusFrame,
-        &MercuryCAN::Model::Runtime::CyclicFrame::sent,
-        +[](uint32_t) {
-            aliveCounter += 1;               
-        }
+        &value
     );
 
     rx.addCyclicFrame(inputFrame);
     tx.addCyclicFrame(outputFrame);
-    tx.addCyclicFrame(statusFrame);
 
     while (true);
 }
