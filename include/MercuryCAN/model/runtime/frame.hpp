@@ -2,11 +2,11 @@
  * \file    frame.hpp
  * \brief   Defines the CAN frame model and its payload handling.
  *
- * A Frame associates a CAN identifier with non-owning pointers to signal data. 
- * It serializes signal values in construction order, reversing the byte order 
- * within each value, into a payload of at most eight bytes. Through its
- * MetaObject base, it dispatches registered callbacks before sending, after
- * sending, and after received payload data has been applied. 
+ * A Frame associates a CAN identifier with non-owning pointers to payload
+ * segment data. It serializes payload segments in construction order, reversing
+ * the byte order within each value, into a payload of at most eight bytes.
+ * Through its MetaObject base, it dispatches registered callbacks before
+ * sending, after sending, and after received payload data has been applied.
  * 
  * \copyright Copyright (C) 2026 Luca Hesselbrock
  * 
@@ -17,7 +17,7 @@
 #define __MERCURYCAN_MODEL_RUNTIME_FRAME_HPP__
 
 #include <MercuryCAN/support/metaObject.hpp>
-#include <MercuryCAN/model/runtime/signal.hpp>
+#include <MercuryCAN/model/runtime/payloadSegment.hpp>
 
 #include <array>
 #include <atomic>
@@ -28,54 +28,59 @@ namespace MercuryCAN::Model::Runtime
 {
 
 /**
- * \brief   Checks whether the given signal data types fit into a CAN payload.
+ * \brief   Checks whether the given payload segment data types fit into a CAN
+ *          payload.
  *
  * The sum of the sizes of all types must not exceed the eight-byte payload
  * limit used by this frame model. This is determined by the maximum data length 
  * of a classic CAN bus. Even though extensions such as CAN FD or CAN XL allow 
  * for more bytes, these methods are not available for the AVR.
  *
- * \tparam  SignalDataTypes passes the signal data types to check.
+ * \tparam  PayloadSegmentDataTypes passes the payload segment data types to
+ *          check.
  */
-template<typename... SignalDataTypes>
-concept FitsIntoCanFrame = (0 + ... + sizeof(SignalDataTypes)) <= 8;
+template<typename... PayloadSegmentDataTypes>
+concept FitsIntoCanFrame =
+    (0 + ... + sizeof(PayloadSegmentDataTypes)) <= 8;
 
 /**
- * \brief   Represents a CAN frame and the signals contained in its payload.
+ * \brief   Represents a CAN frame and the payload segments contained in its
+ *          payload.
  *
- * A Frame stores an identifier and non-owning references to its signal data.
+ * A Frame stores an identifier and non-owning references to its payload segment
+ * data.
  * The referenced objects must remain valid for the lifetime of the Frame.
- * Payload data is serialized one signal at a time, with each signal's bytes
+ * Payload data is serialized one segment at a time, with each segment's bytes
  * written in reverse order. The total payload size cannot exceed eight bytes as
- * classic CAN is used for transmission. A frame with no signals represents a
+ * classic CAN is used for transmission. A frame with no segments represents a
  * valid zero-byte payload.
  */
 class Frame : public SignalSlot::MetaObject
 {
 private:
     /**
-     * \brief   Creates storage alternatives for the supplied signal counts.
+     * \brief   Creates storage alternatives for the supplied payload segment
+     *          counts.
      * 
-     * The returned type is a std::variant of std::array<AnySignal_t, N> for 
-     * each N in SignalCounts. The arrays are used to store non-owning refs to 
-     * the signals contained in a Frame. The variant is used to select the 
-     * correct array size at construction time, based on the number of signals.
+     * The returned type is a std::variant of std::array<AnyPayloadSegment_t, N>
+     * for each N in PayloadSegmentCounts. The arrays are used to store
+     * non-owning references to the payload segments contained in a Frame. The
+     * variant selects the correct array size at construction time.
      */
-    template<std::size_t... SignalCounts>
-    static auto makeSignalStorageType(
-        std::index_sequence<SignalCounts...>
-    ) -> std::variant<std::array<AnySignal_t, SignalCounts>...>;
+    template<std::size_t... PayloadSegmentCounts>
+    static auto makePayloadSegmentStorageType(
+        std::index_sequence<PayloadSegmentCounts...>
+    ) -> std::variant<std::array<AnyPayloadSegment_t, PayloadSegmentCounts>...>;
 
     /**
-     * \brief   Storage alternatives for zero through eight signals.
+     * \brief   Storage alternatives for zero through eight payload segments.
      * 
-     * The type is a std::variant of std::array<AnySignal_t, N> for each N from
-     * zero to eight. The arrays are used to store non-owning refs to signals
-     * contained in a Frame. The variant is used to select the correct array 
-     * size at construction time, based on the number of signals.
+     * The type is a std::variant of std::array<AnyPayloadSegment_t, N> for each
+     * N from zero to eight. The arrays store non-owning references to payload
+     * segments contained in a Frame.
      */
-    using MakeSignalStorage_t = decltype(
-        makeSignalStorageType(std::make_index_sequence<9>{})
+    using MakePayloadSegmentStorage_t = decltype(
+        makePayloadSegmentStorageType(std::make_index_sequence<9>{})
     );
 
 public:
@@ -85,30 +90,38 @@ public:
     constexpr virtual ~Frame() = default;
 
     /**
-     * \brief   Constructs a frame from its identifier and signal references.
+     * \brief   Constructs a frame from its identifier and payload segment
+     *          references.
      *
-     * Each provided signal type must be allowed by AllowedSignalDataType, and 
-     * the sum of their sizes must fit into the frame's eight-byte payload. The 
-     * signal references are stored internally without taking ownership of the 
+     * Each provided payload segment data type must be allowed by
+     * AllowedPayloadSegmentDataType, and
+     * the sum of their sizes must fit into the frame's eight-byte payload. The
+     * payload segment references are stored internally without taking ownership of the
      * referenced objects. Therefore the data can be present on stack, heap, or 
      * in static storage, but must remain valid for the Frame's lifetime.
      *
-     * \tparam  SignalDataTypes passes the types of the signal data.
+     * \tparam  PayloadSegmentDataTypes passes the types of the payload segment
+     *          data.
      * \param   identifier passes the CAN identifier for this frame.
-     * \param   signalPtrPack passes pointers to the signal data objects.
+     * \param   payloadSegmentPtrPack passes pointers to the payload segment
+     *          data objects.
      */
-    template<typename... SignalDataTypes>
-        requires(AllowedSignalDataType<SignalDataTypes> && ...) &&
-                    FitsIntoCanFrame<SignalDataTypes...>
+    template<typename... PayloadSegmentDataTypes>
+        requires(AllowedPayloadSegmentDataType<PayloadSegmentDataTypes> && ...) &&
+                    FitsIntoCanFrame<PayloadSegmentDataTypes...>
     constexpr Frame(const uint16_t identifier,
-                      SignalDataTypes*... signalPtrPack)
-        : _payloadSize((0 + ... + sizeof(SignalDataTypes))),
+                      PayloadSegmentDataTypes*... payloadSegmentPtrPack)
+        : _payloadSize((0 + ... + sizeof(PayloadSegmentDataTypes))),
           _identifier(identifier),
-          _signals(
-              std::in_place_index<sizeof...(SignalDataTypes)>,
-              std::array<AnySignal_t, sizeof...(SignalDataTypes)>{
-                  static_cast<AnySignal_t>(
-                      Signal<SignalDataTypes>(signalPtrPack)
+          _payloadSegments(
+              std::in_place_index<sizeof...(PayloadSegmentDataTypes)>,
+              std::array<
+                  AnyPayloadSegment_t, sizeof...(PayloadSegmentDataTypes)
+              >{
+                  static_cast<AnyPayloadSegment_t>(
+                      PayloadSegment<PayloadSegmentDataTypes>(
+                          payloadSegmentPtrPack
+                      )
                   )...
               }
           ) {
@@ -124,7 +137,7 @@ public:
     }
 
     /**
-     * \brief   Returns the combined size of the frame's signal data.
+     * \brief   Returns the combined size of the frame's payload segment data.
      *
      * \return  Payload size in bytes.
      */
@@ -133,9 +146,10 @@ public:
     }
 
     /**
-     * \brief   Serializes the current signal data into the internal payload.
+     * \brief   Serializes the current payload segment data into the internal
+     *          payload.
      *
-     * Each signal's bytes are appended in reverse order. The returned pointer
+     * Each segment's bytes are appended in reverse order. The returned pointer
      * refers to storage owned by this Frame and is overwritten by the next call 
      * to this method.
      *
@@ -145,22 +159,22 @@ public:
         uint8_t retWriteIndex = 0;
 
         std::visit(
-            [this, &retWriteIndex](auto& signalArray) {
-                for (AnySignal_t& signal : signalArray)
-                    appendSignalPayload(signal, retWriteIndex);
+            [this, &retWriteIndex](auto& payloadSegmentArray) {
+                for (AnyPayloadSegment_t& payloadSegment : payloadSegmentArray)
+                    appendPayloadSegment(payloadSegment, retWriteIndex);
             },
-            _signals
+            _payloadSegments
         );
 
         return _payloadBuffer;
     }
 
     /**
-     * \brief   Applies payload bytes to the frame's signal data.
+     * \brief   Applies payload bytes to the frame's payload segment data.
      *
-     * Bytes are consumed in signal order, and each signal's bytes are read in
-     * reverse order. If the input is too short for a signal, processing stops;
-     * any earlier signals may already have been updated.
+     * Bytes are consumed in segment order, and each segment's bytes are read in
+     * reverse order. If the input is too short for a segment, processing stops;
+     * any earlier segments may already have been updated.
      *
      * \param   data passes the payload bytes to apply.
      * \param   dataLength passes the number of available payload bytes.
@@ -172,15 +186,15 @@ public:
         std::size_t readIndex = 0;
 
         std::visit(
-            [this, data, &dataLength, &readIndex](auto& signalArray) {
-                for (AnySignal_t& signal : signalArray) {
-                    if (!applySignalPayload(
-                            signal, data, dataLength, readIndex
+            [this, data, &dataLength, &readIndex](auto& payloadSegmentArray) {
+                for (AnyPayloadSegment_t& payloadSegment : payloadSegmentArray) {
+                    if (!applyPayloadSegment(
+                            payloadSegment, data, dataLength, readIndex
                         ))
                         return;
                 }
             },
-            _signals
+            _payloadSegments
         );
     }
 
@@ -259,21 +273,22 @@ signals:
 
 private:
     /**
-     * \brief   Appends one signal's bytes to the payload buffer.
+     * \brief   Appends one payload segment's bytes to the payload buffer.
      *
-     * Signal bytes are copied to consecutive payload positions, starting at
-     * writeIndex, while source bytes are read from last to first. Afterwards,
-     * writeIndex points to the next free position, advanced by the signal size.
+     * Payload segment bytes are copied to consecutive payload positions,
+     * starting at writeIndex, while source bytes are read from last to first.
+     * Afterwards, writeIndex points to the next free position.
      *
-     * \param   signal passes the signal whose data is serialized.
+     * \param   payloadSegment passes the segment whose data is serialized.
      * \param   writeIndex passes the payload write index and updates the next.
      */
-    void appendSignalPayload(
-        const AnySignal_t& signal, 
+    void appendPayloadSegment(
+        const AnyPayloadSegment_t& payloadSegment,
         uint8_t& writeIndex
     ) const {
-        const std::size_t signalSize = std::visit(
-            [](auto const& value) { return value.getDataSize(); }, signal
+        const std::size_t segmentSize = std::visit(
+            [](auto const& value) { return value.getDataSize(); },
+            payloadSegment
         );
 
         const volatile uint8_t* startPtr = std::visit(
@@ -281,38 +296,40 @@ private:
                 return reinterpret_cast<const volatile uint8_t*>(
                     value.getDataPtr()
                 );
-            }, signal
+            }, payloadSegment
         );
 
-        for (std::size_t index = 0; index < signalSize; index++)
-            _payloadBuffer[writeIndex++] = startPtr[signalSize - 1 - index];
+        for (std::size_t index = 0; index < segmentSize; index++)
+            _payloadBuffer[writeIndex++] = startPtr[segmentSize - 1 - index];
     }
 
     /**
-     * \brief   Applies bytes from the input payload to one signal.
+     * \brief   Applies bytes from the input payload to one payload segment.
      *
-     * If the remaining input is shorter than the signal data, no bytes are
-     * applied to this signal and false is returned. Otherwise bytes are read in 
+     * If the remaining input is shorter than the segment data, no bytes are
+     * applied to this segment and false is returned. Otherwise bytes are read in
      * reverse order and readIndex is advanced.
      *
-     * \param   signal passes the signal whose data is updated.
+     * \param   payloadSegment passes the segment whose data is updated.
      * \param   data passes the input payload bytes.
      * \param   dataLength passes the total number of available input bytes.
      * \param   readIndex passes the input index and receives the next.
      *
-     * \return  True if the signal data was fully applied; otherwise false.
+     * \return  True if the payload segment data was fully applied; otherwise
+     *          false.
      */
-    bool applySignalPayload(
-        AnySignal_t& signal,
+    bool applyPayloadSegment(
+        AnyPayloadSegment_t& payloadSegment,
         const uint8_t* data,
         const std::size_t& dataLength,
         std::size_t& readIndex
     ) {
-        const std::size_t signalSize = std::visit(
-            [](auto const& value) { return value.getDataSize(); }, signal
+        const std::size_t segmentSize = std::visit(
+            [](auto const& value) { return value.getDataSize(); },
+            payloadSegment
         );
         
-        if (readIndex + signalSize > dataLength)
+        if (readIndex + segmentSize > dataLength)
             return false;
 
         volatile uint8_t* startPtr = std::visit(
@@ -320,17 +337,17 @@ private:
                 return reinterpret_cast<volatile uint8_t*>(
                     value.getDataPtr()
                 );
-            }, signal
+            }, payloadSegment
         );
 
-        for (std::size_t index = 0; index < signalSize; index++)
-            startPtr[signalSize - 1 - index] = data[readIndex++];
+        for (std::size_t index = 0; index < segmentSize; index++)
+            startPtr[segmentSize - 1 - index] = data[readIndex++];
             
         return true;
     }
 
     /**
-     * \brief   Total size of the frame's signal data in bytes.
+     * \brief   Total size of the frame's payload segment data in bytes.
      */
     const uint8_t _payloadSize;
 
@@ -345,9 +362,10 @@ private:
     std::atomic<bool> _updateFlag{false};
 
     /**
-     * \brief   Non-owning references to the signals contained in this frame.
+     * \brief   Non-owning references to the payload segments contained in this
+     *          frame.
      */
-    MakeSignalStorage_t _signals;
+    MakePayloadSegmentStorage_t _payloadSegments;
 
     /**
      * \brief   Internal buffer used to serialize the frame payload.

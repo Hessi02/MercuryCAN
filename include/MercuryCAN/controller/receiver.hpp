@@ -5,7 +5,7 @@
  * The Receiver configures the driver to accept registered frame identifiers and 
  * forwards incoming frames to the matching cyclic frames. It keeps non-owning 
  * references, so registered frames must outlive the Receiver. For each match, 
- * it applies the received payload to the frame's signal data, sets its update 
+ * it applies the received payload to the frame's payload segment data, sets its update
  * flag, and emits a received notification with the current millisecond tick 
  * count.
  *

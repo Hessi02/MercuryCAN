@@ -4,7 +4,7 @@
  *
  * This testcase checks whether an independent and unrelated message reception
  * changes the configured cyclic RX message. The test checks that only the
- * configured frame updates the signal data and sets the update flag.
+ * configured frame updates the payload segment data and sets the update flag.
  *
  * \copyright Copyright (C) 2026 Luca Hesselbrock
  *

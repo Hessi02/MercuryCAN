@@ -16,7 +16,7 @@
 #ifndef __MERCURY_CAN_HPP__
 #define __MERCURY_CAN_HPP__
 
-#include <MercuryCAN/model/runtime/signal.hpp>
+#include <MercuryCAN/model/runtime/payloadSegment.hpp>
 #include <MercuryCAN/model/runtime/frame.hpp>
 #include <MercuryCAN/model/runtime/cyclicFrame.hpp>
 #include <MercuryCAN/model/configuration/database.hpp>

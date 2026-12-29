@@ -23,33 +23,36 @@ namespace MercuryCAN::Model::Runtime
  * \brief   Represents a CAN frame with an associated cycle time.
  *
  * A CyclicFrame extends Frame with a cycle time in milliseconds. It inherits 
- * the CAN identifier, signal references, payload handling, and notification 
- * callbacks from Frame. 
+ * the CAN identifier, payload segment references, payload handling, and
+ * notification callbacks from Frame.
  */
 class CyclicFrame : public Frame 
 {
 public:
     /**
-     * \brief   Constructs object from identifier, cycle time and signals.
+     * \brief   Constructs object from identifier, cycle time and payload
+     *          segments.
      *
-     * The identifier and signal references are passed to the Frame constructor. 
-     * The referenced signal data objects must remain valid for the lifetime of 
-     * the CyclicFrame.
+     * The identifier and payload segment references are passed to the Frame
+     * constructor. The referenced payload data objects must remain valid for
+     * the lifetime of the CyclicFrame.
      *
-     * \tparam  SignalDataTypes passes the types of the signal data.
+     * \tparam  PayloadSegmentDataTypes passes the types of the payload segment
+     *          data.
      * \param   identifier passes the CAN identifier for this frame.
      * \param   cycleTime passes the frame cycle time in milliseconds.
-     * \param   signalReferences passes pointers to the signal data objects.
+     * \param   payloadSegmentReferences passes pointers to the payload segment
+     *          data objects.
      */
-    template<typename... SignalDataTypes>
-        requires(AllowedSignalDataType<SignalDataTypes> && ...) &&
-                    FitsIntoCanFrame<SignalDataTypes...>
+    template<typename... PayloadSegmentDataTypes>
+        requires(AllowedPayloadSegmentDataType<PayloadSegmentDataTypes> && ...) &&
+                    FitsIntoCanFrame<PayloadSegmentDataTypes...>
     constexpr CyclicFrame(
         const uint16_t& identifier,
         const uint16_t& cycleTime,
-        SignalDataTypes*... signalReferences
+        PayloadSegmentDataTypes*... payloadSegmentReferences
     )
-        : Frame(identifier, signalReferences...), _cycleTime(cycleTime) {
+        : Frame(identifier, payloadSegmentReferences...), _cycleTime(cycleTime) {
     }
 
     /**

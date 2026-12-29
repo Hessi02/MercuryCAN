@@ -1,10 +1,10 @@
 /**
- * \file    main.cpp (tc_05_TransmitMultipleSignals)
- * \brief   Tests serialization and transmission of multiple message signals.
+ * \file    main.cpp (tc_05_TransmitMultiplePayloadSegments)
+ * \brief   Tests serialization and transmission of multiple payload segments.
  *
- * This testcase checks whether multiple signals in a frame are transmitted
- * correctly. The test checks for the correct identifier and payload. If an 
- * error occurrs, the information is printed to stderr.
+ * This testcase checks whether multiple payload segments in a frame are
+ * transmitted correctly. The test checks for the correct identifier and
+ * payload. If an error occurs, the information is printed to stderr.
  *
  * \copyright Copyright (C) 2026 Luca Hesselbrock
  *
@@ -28,13 +28,13 @@ int main(int argc, char** argv) {
     MercuryCAN::Controller::Transmitter tx;
 
     constexpr uint16_t identifier = 0x321;
-    volatile uint16_t firstSignal = 0x1234;
-    volatile uint32_t secondSignal = 0x89abcdef;
+    volatile uint16_t firstPayloadSegment = 0x1234;
+    volatile uint32_t secondPayloadSegment = 0x89abcdef;
 
     MercuryCAN::Model::Runtime::Frame frame(
         identifier, 
-        &firstSignal,
-        &secondSignal
+        &firstPayloadSegment,
+        &secondPayloadSegment
     );
 
     tx.sendFrame(frame);

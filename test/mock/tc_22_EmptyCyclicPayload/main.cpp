@@ -2,7 +2,7 @@
  * \file    main.cpp (tc_22_EmptyCyclicPayload)
  * \brief   Tests cyclic transmission of a zero-byte payload.
  *
- * The test registers a CyclicFrame without signal references and advances
+ * The test registers a CyclicFrame without payload segment references and advances
  * several deterministic cycles. It verifies schedule behavior and checks that
  * every trace event contains the identifier and an empty payload.
  *

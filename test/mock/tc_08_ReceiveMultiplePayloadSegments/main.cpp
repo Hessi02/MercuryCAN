@@ -1,9 +1,10 @@
 /**
- * \file    main.cpp (tc_08_ReceiveMultipleSignals)
- * \brief   Tests applying a received payload to multiple message signals.
+ * \file    main.cpp (tc_08_ReceiveMultiplePayloadSegments)
+ * \brief   Tests applying a received payload to multiple payload segments.
  *
  * This testcase checks whether a received message applies the payload to the
- * contained signals correctly. Each byte needs to point to the correct signal.
+ * contained payload segments correctly. Each byte needs to map to the correct
+ * payload segment.
  *
  * \copyright Copyright (C) 2026 Luca Hesselbrock
  *
@@ -24,14 +25,14 @@ int main(int argc, char** argv) {
         );
 
     constexpr uint16_t identifier = 0x345;
-    volatile uint16_t firstSignal = 0;
-    volatile uint32_t secondSignal = 0;
+    volatile uint16_t firstPayloadSegment = 0;
+    volatile uint32_t secondPayloadSegment = 0;
 
     MercuryCAN::Model::Runtime::CyclicFrame rxFrame(
         identifier, 
         10, 
-        &firstSignal, 
-        &secondSignal
+        &firstPayloadSegment,
+        &secondPayloadSegment
     );
 
     MercuryCAN::Controller::Receiver rx;
@@ -45,7 +46,9 @@ int main(int argc, char** argv) {
         sizeof(payload)
     );
 
-    if (0x1234 != firstSignal || 0x89abcdef != secondSignal) {
+    if (0x1234 != firstPayloadSegment ||
+        0x89abcdef != secondPayloadSegment
+    ) {
         std::cerr << "Received payload was not split correctly!" << std::endl;
         return 1;
     }
