@@ -27,7 +27,7 @@
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
                 "BUILD_MERCURYCAN_DRIVER": "SocketCAN", 
-                "BUILD_MERCURYCAN_TESTS": "Off",
+                "BUILD_MERCURYCAN_TESTS": "On",
                 "MERCURYCAN_SOCKETCAN_INTERFACE": "vcan0" 
             }
         },
@@ -67,7 +67,7 @@
             }
         },
         {
-            "name": "vcan",
+            "name": "performance",
             "configurePreset": "socketcan",
             "output": {
                 "outputOnFailure": true
