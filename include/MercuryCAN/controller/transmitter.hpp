@@ -97,9 +97,9 @@ private:
     /**
      * \brief   Checks whether one registered frame is due for transmission.
      *
-     * For a non-zero cycle time, the frame is due when the current tick
-     * count is an exact multiple of that time. Marks due frames and emits
-     * their preSend notification.
+     * For a non-zero cycle time, the frame is due when the current tick count 
+     * is an exact multiple of that time. Marks due frames and emits their 
+     * preSend notification.
      *
      * \param   index passes the index of the frame to check.
      * \param   tickCountMs passes the current driver tick count.

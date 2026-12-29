@@ -7,8 +7,7 @@
  * and millisecond tick counting. A concrete driver implementation is obtained 
  * through getInstance(). The interface offers a common abstraction for the 
  * controllers, allowing them to operate independently of underlying hardware. 
- * Mind that the interface may change in future versions when architectures like 
- * ARM chips are supported.
+ * Mind that the interface may change in future versions.
  *
  * \copyright Copyright (C) 2026 Luca Hesselbrock
  *

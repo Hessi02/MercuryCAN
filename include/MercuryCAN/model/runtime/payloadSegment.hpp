@@ -3,9 +3,9 @@
  * \brief   Defines the header-only CAN payload segment model.
  * 
  * The PayloadSegment class refers to data of a supported C++ type.
- * AnyPayloadSegment_t provides a variant of supported PayloadSegment
- * specializations, while AllowedPayloadSegmentDataType and
- * AllowedPayloadSegment constrain data and payload segment types, respectively.
+ * AnyPayloadSegment_t provides a variant of supported specializations, while 
+ * AllowedPayloadSegmentDataType and AllowedPayloadSegment constrain data and 
+ * payload segment types, respectively.
  * 
  * \copyright Copyright (C) 2026 Luca Hesselbrock
  * 
@@ -22,12 +22,12 @@ namespace MercuryCAN::Model::Runtime
 {
 
 /**
- * \brief   Variant of all data types that can be stored inside a payload segment.
+ * \brief   Variant of data types that can be stored inside a payload segment.
  * 
- * Only the built-in integer and floating-point types listed below are 
- * supported. Booleans, enums, fixed-point values, bit fields, strings, and raw
- * data are not supported as payload segment types; applications can convert
- * them to and from supported types themselves.
+ * Only the built-in integers and floating-points listed below are supported. 
+ * Booleans, enums, fixed-point values, bit fields, strings, and raw data are 
+ * not supported as payload segment types; applications can convert them to and 
+ * from supported types themselves.
  * 
  * \todo    Support defining the meaning of individual bits of a byte.
  * \todo    Support of self-defined structs without use of typecasts. 
@@ -83,14 +83,12 @@ struct InVariant<TypeToCheck, std::variant<AllowedDataTypes...>>
 
 
 /**
- * \brief   Concept that constrains a type to the allowed payload segment data
- *          types.
+ * \brief   Concept that constrains a type to the allowed data types.
  *
  * A type satisfies this concept if it is contained in the variant represented 
  * by AllowedPayloadSegmentDataTypes_t. The actual type check is performed by
- * InVariant. Top-level const and volatile qualifiers of PayloadSegmentDataType
- * are ignored during the check. This concept can be used to constrain
- * functions, classes, or other
+ * InVariant. Top-level const and volatile qualifiers of are ignored during the 
+ * check. This concept can be used to constrain functions, classes, or other 
  * templates to payload segment data types supported by the system.
  *
  * \tparam  PayloadSegmentDataType passes a type to check against the allowed
@@ -106,11 +104,10 @@ concept AllowedPayloadSegmentDataType =
  *
  * A PayloadSegment is associated with a specific data type, which must be one
  * of the types allowed by AllowedPayloadSegmentDataType. The PayloadSegment
- * class does not own the referenced data. The caller is responsible for
- * ensuring that the pointed-to
- * object remains valid for the lifetime of the payload segment.
+ * class does not own the referenced data. The caller is responsible to ensure 
+ * that the pointed-to object remains valid for the lifetime of the segment.
  *
- * \tparam  PayloadSegmentDataType passes the type of the payload segment's data.
+ * \tparam  PayloadSegmentDataType passes the type of the segment's data.
  */
 template<typename PayloadSegmentDataType>
     requires AllowedPayloadSegmentDataType<PayloadSegmentDataType>
@@ -135,9 +132,9 @@ public:
     /**
      * \brief   Returns the size of the payload segment's data type.
      *
-     * The returned size is the size of PayloadSegmentDataType as reported by
-     * the C++ sizeof operator. It does not represent the size of the object referenced
-     * by the stored pointer at runtime.
+     * The returned size is the size of PayloadSegmentDataType as reported by 
+     * the C++ sizeof operator. It does not represent the size of the object 
+     * referenced by the stored pointer at runtime.
      *
      * \return  Size of PayloadSegmentDataType in bytes.
      */
@@ -149,9 +146,9 @@ public:
      * \brief   Returns the pointer to the payload segment's data.
      *
      * The payload segment does not transfer ownership of the referenced object.
-     * That is, the caller is responsible for ensuring that the pointed-to object
-     * remains valid for the lifetime of the payload segment. If not, the runtime will most
-     * likely crash when the pointer is dereferenced.
+     * That is, the caller is responsible to ensure that the pointed-to object
+     * remains valid for the lifetime of the payload segment. If not, runtime 
+     * will most likely crash when the pointer is dereferenced.
      *
      * \return  Pointer to the associated payload data.
      */

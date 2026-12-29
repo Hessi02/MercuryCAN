@@ -5,9 +5,9 @@
  * The Receiver configures the driver to accept registered frame identifiers and 
  * forwards incoming frames to the matching cyclic frames. It keeps non-owning 
  * references, so registered frames must outlive the Receiver. For each match, 
- * it applies the received payload to the frame's payload segment data, sets its update
- * flag, and emits a received notification with the current millisecond tick 
- * count.
+ * it applies the received payload to the frame's payload segment data, sets its 
+ * update flag, and emits a received notification with the current tick count in
+ * milliseconds.
  *
  * \copyright Copyright (C) 2026 Luca Hesselbrock
  *
@@ -53,10 +53,11 @@ public:
     /**
      * \brief   Waits synchronously for a frame update until timeout expired.
      *
-     * Overloaded awaitFrame() method, returning with false when the frame
-     * does not get updated until timeout expired. The method returns with true,
-     * if the frame is received in time. The driver's millisecond timer is
-     * activated when the timeout is nonzero.
+     * Overloaded awaitFrame() method, returning with false when the frame does 
+     * not get updated until timeout is expired. The method returns with true,
+     * if the frame is received in time. If no Transmitter instance is created 
+     * yet, the driver's millisecond timer is activated when the timeout is 
+     * nonzero.
      *
      * \param   frame passes the frame whose update flag is awaited.
      * \param   timeout passes the duration to wait for a frame update in ms.

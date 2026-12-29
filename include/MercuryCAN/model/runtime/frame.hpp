@@ -28,28 +28,23 @@ namespace MercuryCAN::Model::Runtime
 {
 
 /**
- * \brief   Checks whether the given payload segment data types fit into a CAN
- *          payload.
+ * \brief   Checks whether the given payload segments fit into a CAN payload.
  *
  * The sum of the sizes of all types must not exceed the eight-byte payload
  * limit used by this frame model. This is determined by the maximum data length 
- * of a classic CAN bus. Even though extensions such as CAN FD or CAN XL allow 
- * for more bytes, these methods are not available for the AVR.
+ * of a classic CAN bus. 
  *
- * \tparam  PayloadSegmentDataTypes passes the payload segment data types to
- *          check.
+ * \tparam  PayloadSegmentDataTypes passes the segments' data types to check.
  */
 template<typename... PayloadSegmentDataTypes>
 concept FitsIntoCanFrame =
     (0 + ... + sizeof(PayloadSegmentDataTypes)) <= 8;
 
 /**
- * \brief   Represents a CAN frame and the payload segments contained in its
- *          payload.
+ * \brief   Represents a CAN frame and the payload segments in payload.
  *
  * A Frame stores an identifier and non-owning references to its payload segment
- * data.
- * The referenced objects must remain valid for the lifetime of the Frame.
+ * data. The referenced objects must remain valid for the lifetime of the Frame.
  * Payload data is serialized one segment at a time, with each segment's bytes
  * written in reverse order. The total payload size cannot exceed eight bytes as
  * classic CAN is used for transmission. A frame with no segments represents a
@@ -59,8 +54,7 @@ class Frame : public SignalSlot::MetaObject
 {
 private:
     /**
-     * \brief   Creates storage alternatives for the supplied payload segment
-     *          counts.
+     * \brief   Creates storage alternatives for the payload segment counts.
      * 
      * The returned type is a std::variant of std::array<AnyPayloadSegment_t, N>
      * for each N in PayloadSegmentCounts. The arrays are used to store
@@ -90,21 +84,17 @@ public:
     constexpr virtual ~Frame() = default;
 
     /**
-     * \brief   Constructs a frame from its identifier and payload segment
-     *          references.
+     * \brief   Constructs a frame from its identifier and segment references.
      *
-     * Each provided payload segment data type must be allowed by
-     * AllowedPayloadSegmentDataType, and
-     * the sum of their sizes must fit into the frame's eight-byte payload. The
-     * payload segment references are stored internally without taking ownership of the
+     * Each provided data type must be allowed by AllowedPayloadSegmentDataType, 
+     * and the sum of their sizes must fit into the frame's eight-byte payload. 
+     * The references are stored internally without taking ownership of the
      * referenced objects. Therefore the data can be present on stack, heap, or 
      * in static storage, but must remain valid for the Frame's lifetime.
      *
-     * \tparam  PayloadSegmentDataTypes passes the types of the payload segment
-     *          data.
+     * \tparam  PayloadSegmentDataTypes passes the types of the payload data.
      * \param   identifier passes the CAN identifier for this frame.
-     * \param   payloadSegmentPtrPack passes pointers to the payload segment
-     *          data objects.
+     * \param   payloadSegmentPtrPack passes pointers to the data objects.
      */
     template<typename... PayloadSegmentDataTypes>
         requires(AllowedPayloadSegmentDataType<PayloadSegmentDataTypes> && ...) &&
@@ -307,8 +297,8 @@ private:
      * \brief   Applies bytes from the input payload to one payload segment.
      *
      * If the remaining input is shorter than the segment data, no bytes are
-     * applied to this segment and false is returned. Otherwise bytes are read in
-     * reverse order and readIndex is advanced.
+     * applied to this segment and false is returned. Otherwise bytes are read 
+     * in reverse order and readIndex is advanced.
      *
      * \param   payloadSegment passes the segment whose data is updated.
      * \param   data passes the input payload bytes.
