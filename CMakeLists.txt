@@ -7,14 +7,11 @@ include(CMakePackageConfigHelpers)
 
 if(PROJECT_IS_TOP_LEVEL)
     set(MERCURYCAN_TESTS_DEFAULT ON)
-    set(MERCURYCAN_EXAMPLES_DEFAULT ON)
 else()
     set(MERCURYCAN_TESTS_DEFAULT OFF)
-    set(MERCURYCAN_EXAMPLES_DEFAULT OFF)
 endif()
 
 option(BUILD_MERCURYCAN_TESTS "Build MercuryCAN tests" ${MERCURYCAN_TESTS_DEFAULT})
-option(BUILD_MERCURYCAN_EXAMPLES "Build MercuryCAN examples" ${MERCURYCAN_EXAMPLES_DEFAULT})
 
 add_library(
     MercuryCAN
@@ -115,11 +112,6 @@ if(BUILD_MERCURYCAN_TESTS)
     include(CTest)
     add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/test)
 endif()
-
-if(BUILD_MERCURYCAN_EXAMPLES)
-    add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/example)
-endif()
-
 
 if (DEFINED MERCURYCAN_SOCKETCAN_INTERFACE)
     target_compile_definitions(

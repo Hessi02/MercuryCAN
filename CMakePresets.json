@@ -15,8 +15,7 @@
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
                 "BUILD_MERCURYCAN_DRIVER": "Mock",
-                "BUILD_MERCURYCAN_TESTS": "On",
-                "BUILD_MERCURYCAN_EXAMPLES": "Off"
+                "BUILD_MERCURYCAN_TESTS": "On"
             }
         },
         {
@@ -29,7 +28,6 @@
                 "CMAKE_BUILD_TYPE": "Release",
                 "BUILD_MERCURYCAN_DRIVER": "SocketCAN", 
                 "BUILD_MERCURYCAN_TESTS": "Off",
-                "BUILD_MERCURYCAN_EXAMPLES": "On",
                 "MERCURYCAN_SOCKETCAN_INTERFACE": "vcan0" 
             }
         },
@@ -42,8 +40,7 @@
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
                 "BUILD_MERCURYCAN_DRIVER": "AT90CAN",
-                "BUILD_MERCURYCAN_TESTS": "Off",
-                "BUILD_MERCURYCAN_EXAMPLES": "On"
+                "BUILD_MERCURYCAN_TESTS": "Off"
             }
         }
     ],
